@@ -1,0 +1,76 @@
+/* Habit Forge 2027 — Token-Only Mineral Paper & Mineral Obsidian Palette */
+
+:root,
+[data-theme="light"] {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFECE6;
+  --bg-hover: #E7E3DA;
+
+  --border-subtle: #E2DDD3;
+  --border-strong: #C9C2B4;
+
+  --text-primary: #161816;
+  --text-secondary: #525650;
+  --text-muted: #676C64;
+  --text-on-accent: #FFFFFF;
+
+  --accent-primary: #1E5E45;
+  --accent-primary-hover: #174B37;
+  --accent-soft: #E3EFE9;
+
+  --shield-primary: #9E590D;
+  --shield-soft: #FAF0E1;
+
+  --danger-primary: #B42318;
+  --danger-soft: #FEECEB;
+
+  --heat-0: #EFECE6;
+  --heat-1: #C7DFD3;
+  --heat-2: #7EB99D;
+  --heat-3: #3B8B68;
+  --heat-4: #1E5E45;
+  --heat-freeze: #D9822B;
+
+  --focus-ring: #1E5E45;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0C0E0D;
+  --bg-surface: #141715;
+  --bg-subtle: #1C201E;
+  --bg-hover: #242926;
+
+  --border-subtle: #262B28;
+  --border-strong: #39413C;
+
+  --text-primary: #ECEEEB;
+  --text-secondary: #A3AAA5;
+  --text-muted: #7F8781;
+  --text-on-accent: #08120D;
+
+  --accent-primary: #38A175;
+  --accent-primary-hover: #47B587;
+  --accent-soft: #132A20;
+
+  --shield-primary: #E59A38;
+  --shield-soft: #2A2011;
+
+  --danger-primary: #F04438;
+  --danger-soft: #2E1413;
+
+  --heat-0: #1C201E;
+  --heat-1: #163729;
+  --heat-2: #225B43;
+  --heat-3: #2E7E5D;
+  --heat-4: #38A175;
+  --heat-freeze: #E59A38;
+
+  --focus-ring: #47B587;
+}
