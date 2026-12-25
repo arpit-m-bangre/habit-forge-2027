@@ -33,7 +33,7 @@ export function BooleanHabitCard({
 
   return (
     <article
-      className={`interactive-surface rounded-[var(--radius-lg)] border p-4 ${
+      className={`atelier-card interactive-surface rounded-[var(--radius-lg)] border p-4 ${
         done
           ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]/35'
           : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'

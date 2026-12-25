@@ -41,7 +41,7 @@ export function ScoreBanner() {
   return (
     <section
       aria-label="Daily execution summary"
-      className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+      className="atelier-card rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
@@ -49,7 +49,7 @@ export function ScoreBanner() {
             Daily execution &bull; Stay focused. Stay calm. Be consistent.
           </p>
           <div className="flex items-baseline gap-3">
-            <span className="tabular text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+            <span className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)]">
               {completedCount}/{scheduled.length}
             </span>
             <span className="tabular text-sm font-medium text-[var(--accent-primary)]">

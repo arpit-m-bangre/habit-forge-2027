@@ -1,5 +1,6 @@
-import { Archive, Check, Flame, Minus, Pencil, Plus } from 'lucide-react';
+import { Archive, Check, Flame, Minus, Pause, Pencil, Play, Plus } from 'lucide-react';
 import type { DailyLog, Habit } from '../../db/schema.ts';
+import { computeStudyCycleStage } from '../../domain/cycle.ts';
 import { stepDecimal } from '../../domain/decimal.ts';
 import { computeHabitStreak, isHabitCompletedForLog } from '../../domain/streak.ts';
 import { DotMatrix14d } from './DotMatrix14d.tsx';
@@ -12,6 +13,9 @@ interface NumericHabitCardProps {
   habitLogsByDate: ReadonlyMap<string, DailyLog>;
   allLogsMap: ReadonlyMap<string, DailyLog>;
   freezesSet: ReadonlySet<string>;
+  isFocusing: boolean;
+  onFocusToggle: () => void;
+  onInspectRect: (rect: DOMRect | null) => void;
   onChangeValue: (nextValue: number) => void;
   onEdit: () => void;
   onArchive: () => void;
@@ -25,6 +29,9 @@ export function NumericHabitCard({
   habitLogsByDate,
   allLogsMap,
   freezesSet,
+  isFocusing,
+  onFocusToggle,
+  onInspectRect,
   onChangeValue,
   onEdit,
   onArchive,
@@ -35,17 +42,34 @@ export function NumericHabitCard({
   const ratio = target > 0 ? Math.min(1, value / target) : 0;
   const streak = computeHabitStreak(habit, habitLogsByDate, freezesSet, todayKey);
 
+  let completedDays = 0;
+  for (const entry of habitLogsByDate.values()) {
+    if (isHabitCompletedForLog(habit, entry)) completedDays += 1;
+  }
+  const cycle = computeStudyCycleStage(habit.id, completedDays);
+
   return (
     <article
-      className={`interactive-surface rounded-[var(--radius-lg)] border p-4 ${
-        done
-          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]/35'
-          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
+      onMouseEnter={(e) => onInspectRect(e.currentTarget.getBoundingClientRect())}
+      onMouseLeave={() => onInspectRect(null)}
+      className={`atelier-card interactive-surface rounded-[var(--radius-lg)] border p-4 ${
+        isFocusing
+          ? 'border-[var(--focus-spark)] bg-[var(--focus-spark-soft)]/30'
+          : done
+            ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]/35'
+            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="text-sm font-semibold text-[var(--text-primary)]">{habit.title}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">{habit.title}</h3>
+            {cycle.hasCycle ? (
+              <span className="tabular rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                {cycle.stageLabel}
+              </span>
+            ) : null}
+          </div>
           {habit.subtitle ? (
             <p className="text-xs text-[var(--text-secondary)]">{habit.subtitle}</p>
           ) : null}
@@ -83,7 +107,26 @@ export function NumericHabitCard({
           {value} <span className="text-[var(--text-muted)] font-normal">/ {target} {habit.unit}{target === 0.5 && habit.unit === 'hrs' ? ' (30 min)' : ''}</span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onFocusToggle}
+            aria-pressed={isFocusing}
+            aria-label={isFocusing ? `Pause focus on ${habit.title}` : `Focus on ${habit.title}`}
+            className={`interactive-surface inline-flex min-h-[40px] items-center gap-1 rounded-[var(--radius-sm)] border px-2.5 text-xs font-semibold ${
+              isFocusing
+                ? 'border-[var(--focus-spark)] bg-[var(--focus-spark)] text-[var(--text-on-accent)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {isFocusing ? (
+              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{isFocusing ? 'Focusing' : 'Focus'}</span>
+          </button>
+
           <button
             type="button"
             aria-label={`Decrease ${habit.title} by ${habit.step} ${habit.unit}`}

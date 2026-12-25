@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Shield } from 'lucide-react';
 import { useHabits } from '../../context/HabitProvider.tsx';
 import {
@@ -21,21 +21,31 @@ export function DateRibbon() {
     freezesSet,
   } = useHabits();
 
-  const ribbonDays = useMemo(() => {
-    const anchor = selectedDate > todayKey ? todayKey : todayKey;
-    return buildDateRibbon(anchor, 14);
-  }, [selectedDate, todayKey]);
+  const [windowEndKey, setWindowEndKey] = useState<string>(() =>
+    selectedDate > todayKey ? todayKey : todayKey,
+  );
 
+  // Keep selectedDate visible inside the 14-day ribbon window whenever user navigates >14d back
+  useEffect(() => {
+    const windowStart = addDays(windowEndKey, -13);
+    if (selectedDate < windowStart) {
+      setWindowEndKey(selectedDate);
+    } else if (selectedDate > windowEndKey) {
+      setWindowEndKey(selectedDate > todayKey ? todayKey : selectedDate);
+    }
+  }, [selectedDate, windowEndKey, todayKey]);
+
+  const ribbonDays = useMemo(() => buildDateRibbon(windowEndKey, 14), [windowEndKey]);
   const isViewingPast = selectedDate !== todayKey;
 
   return (
     <section
       aria-label="Date navigation"
-      className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4"
+      className="atelier-card rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
             {formatLongDate(selectedDate)}
           </h2>
           {selectedDate === todayKey ? (
@@ -49,7 +59,10 @@ export function DateRibbon() {
           {isViewingPast ? (
             <button
               type="button"
-              onClick={() => setSelectedDate(todayKey)}
+              onClick={() => {
+                setWindowEndKey(todayKey);
+                setSelectedDate(todayKey);
+              }}
               className="interactive-surface min-h-[36px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
             >
               Jump to Today

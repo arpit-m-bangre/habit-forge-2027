@@ -21,7 +21,7 @@ export function TopNav() {
             <span className="h-3 w-3 rounded-[2px] bg-[var(--accent-primary)]" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold tracking-tight text-[var(--text-primary)]">
+            <h1 className="font-display truncate text-lg font-semibold tracking-tight text-[var(--text-primary)]">
               Habit Forge 2027
             </h1>
           </div>

@@ -67,7 +67,7 @@ export function Heatmap2027({
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">{year} Execution Grid</h2>
+          <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">{year} Execution Grid</h2>
           <p className="text-xs text-[var(--text-secondary)]">
             Click any cell to inspect or jump to that day.
           </p>
@@ -93,16 +93,58 @@ export function Heatmap2027({
 
       <div className="overflow-x-auto pb-2">
         <svg
-          viewBox="0 0 742 104"
-          className="h-auto min-w-[640px] w-full"
+          viewBox="0 0 774 124"
+          className="h-auto min-w-[660px] w-full"
           role="img"
           aria-label={`${year} daily habit completion heatmap`}
         >
+          {/* Month labels */}
+          {(() => {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const seen = new Set<number>();
+            return cells.map((cell) => {
+              if (!cell.inYear) return null;
+              const monthIdx = Number(cell.dateKey.slice(5, 7)) - 1;
+              if (seen.has(monthIdx)) return null;
+              seen.add(monthIdx);
+              return (
+                <text
+                  key={`m-${monthIdx}`}
+                  x={cell.weekIndex * 14 + 32}
+                  y={12}
+                  fontSize="9.5"
+                  fill="var(--text-muted)"
+                  fontFamily="var(--font-sans)"
+                >
+                  {months[monthIdx]}
+                </text>
+              );
+            });
+          })()}
+
+          {/* Weekday row labels */}
+          {[
+            { row: 1, label: 'Mon' },
+            { row: 3, label: 'Wed' },
+            { row: 5, label: 'Fri' },
+          ].map((d) => (
+            <text
+              key={d.label}
+              x={2}
+              y={d.row * 14 + 29}
+              fontSize="9"
+              fill="var(--text-muted)"
+              fontFamily="var(--font-sans)"
+            >
+              {d.label}
+            </text>
+          ))}
+
           {cells.map((cell) => {
             if (!cell.inYear) return null;
             const stat = cellStats.get(cell.dateKey);
-            const x = cell.weekIndex * 14 + 2;
-            const y = cell.dayOfWeek * 14 + 2;
+            const x = cell.weekIndex * 14 + 32;
+            const y = cell.dayOfWeek * 14 + 20;
             const fill = getFill(stat?.level ?? 0);
             const isInspected = inspectedKey === cell.dateKey;
 

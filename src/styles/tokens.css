@@ -1,76 +1,107 @@
-/* Habit Forge 2027 — Token-Only Mineral Paper & Mineral Obsidian Palette */
+/* Habit Forge 2027 v2 — Warm Kinari Light & Midnight Lamp Dark Atelier Tokens */
 
 :root,
 [data-theme="light"] {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --bg-canvas: #F7F6F2;
+  --bg-canvas: #FAF7F0;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EFECE6;
-  --bg-hover: #E7E3DA;
+  --bg-subtle: #F1ECE1;
+  --bg-hover: #E8E1D3;
 
-  --border-subtle: #E2DDD3;
-  --border-strong: #C9C2B4;
+  --border-subtle: #DCD4C4;
+  --border-strong: #B8AE9B;
 
-  --text-primary: #161816;
-  --text-secondary: #525650;
-  --text-muted: #676C64;
+  --text-primary: #181A1F;
+  --text-secondary: #494E57;
+  --text-muted: #5F6672;
   --text-on-accent: #FFFFFF;
 
-  --accent-primary: #1E5E45;
-  --accent-primary-hover: #174B37;
-  --accent-soft: #E3EFE9;
+  --accent-primary: #1F6E50;
+  --accent-primary-hover: #18573F;
+  --accent-soft: #E3F1EB;
 
-  --shield-primary: #9E590D;
-  --shield-soft: #FAF0E1;
+  --focus-spark: #B84228;
+  --focus-spark-soft: #FCEAE5;
+
+  --shield-primary: #9A550C;
+  --shield-soft: #FBF0DF;
 
   --danger-primary: #B42318;
   --danger-soft: #FEECEB;
 
-  --heat-0: #EFECE6;
-  --heat-1: #C7DFD3;
-  --heat-2: #7EB99D;
-  --heat-3: #3B8B68;
-  --heat-4: #1E5E45;
+  --heat-0: #EFEAE0;
+  --heat-1: #C4E2D5;
+  --heat-2: #7BBCA1;
+  --heat-3: #378D6A;
+  --heat-4: #1F6E50;
   --heat-freeze: #D9822B;
 
-  --focus-ring: #1E5E45;
+  /* Study Buddy "Kavi" SVG tokens */
+  --buddy-body: #334155;
+  --buddy-belly: #E2E8F0;
+  --buddy-beak: #C84B31;
+  --buddy-glasses: #181A1F;
+  --buddy-eye-bg: #FFFFFF;
+  --buddy-pupil: #181A1F;
+  --buddy-desk: #C9B99B;
+  --buddy-lamp: #9A550C;
+  --buddy-screen: #1F6E50;
+  --buddy-halo: #F5D799;
+
+  --focus-ring: #1F6E50;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #0C0E0D;
-  --bg-surface: #141715;
-  --bg-subtle: #1C201E;
-  --bg-hover: #242926;
+  --bg-canvas: #0E1116;
+  --bg-surface: #161B22;
+  --bg-subtle: #1E2530;
+  --bg-hover: #262F3D;
 
-  --border-subtle: #262B28;
-  --border-strong: #39413C;
+  --border-subtle: #2B3442;
+  --border-strong: #3E4A5E;
 
-  --text-primary: #ECEEEB;
-  --text-secondary: #A3AAA5;
-  --text-muted: #7F8781;
-  --text-on-accent: #08120D;
+  --text-primary: #F2EFE9;
+  --text-secondary: #AAB2C0;
+  --text-muted: #8B95A5;
+  --text-on-accent: #07130E;
 
-  --accent-primary: #38A175;
-  --accent-primary-hover: #47B587;
-  --accent-soft: #132A20;
+  --accent-primary: #3FB984;
+  --accent-primary-hover: #52C794;
+  --accent-soft: #132B21;
 
-  --shield-primary: #E59A38;
-  --shield-soft: #2A2011;
+  --focus-spark: #F0885A;
+  --focus-spark-soft: #2D1C15;
+
+  --shield-primary: #E69F45;
+  --shield-soft: #2B2011;
 
   --danger-primary: #F04438;
   --danger-soft: #2E1413;
 
-  --heat-0: #1C201E;
+  --heat-0: #1E2530;
   --heat-1: #163729;
   --heat-2: #225B43;
   --heat-3: #2E7E5D;
-  --heat-4: #38A175;
-  --heat-freeze: #E59A38;
+  --heat-4: #3FB984;
+  --heat-freeze: #E69F45;
 
-  --focus-ring: #47B587;
+  /* Study Buddy "Kavi" SVG tokens */
+  --buddy-body: #475569;
+  --buddy-belly: #CBD5E1;
+  --buddy-beak: #F0885A;
+  --buddy-glasses: #F2EFE9;
+  --buddy-eye-bg: #F8FAFC;
+  --buddy-pupil: #0E1116;
+  --buddy-desk: #3E4A5E;
+  --buddy-lamp: #E69F45;
+  --buddy-screen: #3FB984;
+  --buddy-halo: #E69F45;
+
+  --focus-ring: #52C794;
 }

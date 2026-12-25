@@ -22,6 +22,16 @@ import {
 } from '../db/database.ts';
 import type { DailyLog, Habit, PresetKey } from '../db/schema.ts';
 import { toLocalDateKey } from '../domain/date.ts';
+import { stepDecimal } from '../domain/decimal.ts';
+import {
+  elapsedToHabitIncrement,
+  getElapsedSeconds,
+  INITIAL_TIMER_STATE,
+  pauseTimer,
+  resetTimer,
+  startTimer,
+  type FocusTimerState,
+} from '../domain/timer.ts';
 
 export type AppView = 'today' | 'analytics' | 'vault';
 export type ThemeMode = 'dark' | 'light';
@@ -31,6 +41,8 @@ export interface ToastNotice {
   message: string;
   undoHabitId?: string;
 }
+
+const TIMER_STORAGE_KEY = 'hf2027_focus_timer_v1';
 
 interface HabitContextValue {
   ready: boolean;
@@ -55,6 +67,11 @@ interface HabitContextValue {
   openCreateModal: () => void;
   openEditModal: (habit: Habit) => void;
   closeFormModal: () => void;
+  timer: FocusTimerState;
+  elapsedSec: number;
+  recentCheerMessage: string | null;
+  gazeTarget: { x: number; y: number } | null;
+  setGazeTarget: (pt: { x: number; y: number } | null) => void;
   actions: {
     logHabitValue: (habit: Habit, dateKey: string, nextValue: number) => Promise<void>;
     toggleBooleanHabit: (habit: Habit, dateKey: string) => Promise<void>;
@@ -68,6 +85,10 @@ interface HabitContextValue {
     restoreArchived: (habitId: string) => Promise<void>;
     deleteHabit: (habitId: string) => Promise<void>;
     moveHabitOrder: (habitId: string, direction: 'up' | 'down') => Promise<void>;
+    startFocusHabit: (habit: Habit) => void;
+    pauseFocusTimer: () => void;
+    resetFocusTimer: () => void;
+    commitFocusTimerToHabit: () => Promise<void>;
   };
 }
 
@@ -105,6 +126,22 @@ function readInitialTheme(): ThemeMode {
   return 'dark';
 }
 
+function readStoredTimer(): FocusTimerState {
+  try {
+    const raw = localStorage.getItem(TIMER_STORAGE_KEY);
+    if (!raw) return INITIAL_TIMER_STATE;
+    const parsed = JSON.parse(raw) as Partial<FocusTimerState>;
+    return {
+      habitId: typeof parsed.habitId === 'string' ? parsed.habitId : null,
+      running: Boolean(parsed.running),
+      startedAtMs: typeof parsed.startedAtMs === 'number' ? parsed.startedAtMs : null,
+      accumulatedSec: typeof parsed.accumulatedSec === 'number' ? parsed.accumulatedSec : 0,
+    };
+  } catch {
+    return INITIAL_TIMER_STATE;
+  }
+}
+
 export function HabitProvider({ children }: { children: ReactNode }) {
   const [todayKey, setTodayKey] = useState<string>(() => toLocalDateKey());
   const [selectedDate, setSelectedDateState] = useState<string>(() =>
@@ -116,6 +153,11 @@ export function HabitProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastNotice | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
+
+  const [timer, setTimer] = useState<FocusTimerState>(() => readStoredTimer());
+  const [elapsedSec, setElapsedSec] = useState<number>(() => getElapsedSeconds(readStoredTimer()));
+  const [recentCheerMessage, setRecentCheerMessage] = useState<string | null>(null);
+  const [gazeTarget, setGazeTarget] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -131,6 +173,28 @@ export function HabitProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Persist timer & tick live clock every 1s while running
+  useEffect(() => {
+    try {
+      localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timer));
+    } catch {
+      // ignore storage errors
+    }
+    setElapsedSec(getElapsedSeconds(timer));
+    if (!timer.running) return;
+    const id = window.setInterval(() => {
+      setElapsedSec(getElapsedSeconds(timer));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timer]);
+
+  // Clear cheer reaction after 3.5s
+  useEffect(() => {
+    if (!recentCheerMessage) return;
+    const id = window.setTimeout(() => setRecentCheerMessage(null), 3500);
+    return () => window.clearTimeout(id);
+  }, [recentCheerMessage]);
+
   // Midnight local-calendar rollover watcher
   useEffect(() => {
     const syncMidnight = () => {
@@ -143,10 +207,10 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       });
     };
 
-    const timer = window.setInterval(syncMidnight, 60_000);
+    const timerId = window.setInterval(syncMidnight, 60_000);
     document.addEventListener('visibilitychange', syncMidnight);
     return () => {
-      window.clearInterval(timer);
+      window.clearInterval(timerId);
       document.removeEventListener('visibilitychange', syncMidnight);
     };
   }, []);
@@ -224,15 +288,27 @@ export function HabitProvider({ children }: { children: ReactNode }) {
 
   const freezesSet = useMemo(() => new Set(freezes.map((f) => f.dateKey)), [freezes]);
 
-  const logHabitValue = useCallback(async (habit: Habit, dateKey: string, nextValue: number) => {
-    await upsertDailyLog(habit, dateKey, nextValue, db);
-  }, []);
+  const logHabitValue = useCallback(
+    async (habit: Habit, dateKey: string, nextValue: number) => {
+      const prev = logsByDateAndHabit.get(`${dateKey}:${habit.id}`)?.value ?? 0;
+      const saved = await upsertDailyLog(habit, dateKey, nextValue, db);
+      if (saved.completed && nextValue > prev) {
+        setRecentCheerMessage(`${habit.title} completed — crisp execution!`);
+      } else if (nextValue > prev) {
+        setRecentCheerMessage(`Logged ${nextValue} ${habit.unit} on ${habit.title}.`);
+      }
+    },
+    [logsByDateAndHabit],
+  );
 
   const toggleBooleanHabit = useCallback(
     async (habit: Habit, dateKey: string) => {
       const existing = logsByDateAndHabit.get(`${dateKey}:${habit.id}`);
       const currentlyDone = Boolean(existing?.completed || (existing && existing.value >= habit.target));
       await upsertDailyLog(habit, dateKey, currentlyDone ? 0 : habit.target, db);
+      if (!currentlyDone) {
+        setRecentCheerMessage(`${habit.title} checked off cleanly!`);
+      }
     },
     [logsByDateAndHabit],
   );
@@ -307,6 +383,39 @@ export function HabitProvider({ children }: { children: ReactNode }) {
     [activeHabits],
   );
 
+  const startFocusHabit = useCallback((habit: Habit) => {
+    setTimer((prev) => startTimer(prev, habit.id));
+  }, []);
+
+  const pauseFocusTimer = useCallback(() => {
+    setTimer((prev) => pauseTimer(prev));
+  }, []);
+
+  const resetFocusTimer = useCallback(() => {
+    setTimer(resetTimer());
+  }, []);
+
+  const commitFocusTimerToHabit = useCallback(async () => {
+    if (!timer.habitId) return;
+    const habit = activeHabits.find((h) => h.id === timer.habitId);
+    if (!habit) {
+      setTimer(resetTimer());
+      return;
+    }
+    const totalSec = getElapsedSeconds(timer);
+    const inc = elapsedToHabitIncrement(totalSec, habit.unit, habit.step);
+    const appliedInc = inc > 0 ? inc : habit.step;
+    const currentVal = logsByDateAndHabit.get(`${selectedDate}:${habit.id}`)?.value ?? 0;
+    const nextVal = stepDecimal(currentVal, appliedInc, 0, 999);
+    await upsertDailyLog(habit, selectedDate, nextVal, db);
+    setTimer(resetTimer());
+    setRecentCheerMessage(`Banked +${appliedInc} ${habit.unit} into ${habit.title}!`);
+    setToast({
+      id: crypto.randomUUID(),
+      message: `Logged +${appliedInc} ${habit.unit} to "${habit.title}".`,
+    });
+  }, [timer, activeHabits, logsByDateAndHabit, selectedDate]);
+
   const value: HabitContextValue = useMemo(
     () => ({
       ready,
@@ -340,6 +449,11 @@ export function HabitProvider({ children }: { children: ReactNode }) {
         setIsFormOpen(false);
         setEditingHabit(null);
       },
+      timer,
+      elapsedSec,
+      recentCheerMessage,
+      gazeTarget,
+      setGazeTarget,
       actions: {
         logHabitValue,
         toggleBooleanHabit,
@@ -351,6 +465,10 @@ export function HabitProvider({ children }: { children: ReactNode }) {
         restoreArchived,
         deleteHabit,
         moveHabitOrder,
+        startFocusHabit,
+        pauseFocusTimer,
+        resetFocusTimer,
+        commitFocusTimerToHabit,
       },
     }),
     [
@@ -372,6 +490,10 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       toast,
       editingHabit,
       isFormOpen,
+      timer,
+      elapsedSec,
+      recentCheerMessage,
+      gazeTarget,
       logHabitValue,
       toggleBooleanHabit,
       selectPreset,
@@ -382,6 +504,10 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       restoreArchived,
       deleteHabit,
       moveHabitOrder,
+      startFocusHabit,
+      pauseFocusTimer,
+      resetFocusTimer,
+      commitFocusTimerToHabit,
     ],
   );
 

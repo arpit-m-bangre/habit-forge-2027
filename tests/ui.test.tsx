@@ -81,4 +81,31 @@ describe('Habit Forge 2027 UI Integration', () => {
     expect(await screen.findByText('Local Data Vault')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download JSON Backup' })).toBeInTheDocument();
   });
+
+  it('drives Kavi Buddy states on Focus click, Buddy tap, and past-date DateRibbon paging', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText('Kavi Watching Desk')).toBeInTheDocument();
+
+    // Start Focus timer on Habit 1 -> Buddy switches to FOCUSING
+    await user.click(screen.getByRole('button', { name: 'Focus on 1. SQL + Unix + ELT' }));
+    expect(await screen.findByText('Deep Focus Active')).toBeInTheDocument();
+
+    // Pause timer and click Kavi for coaching tip
+    await user.click(screen.getByRole('button', { name: 'Pause focus on 1. SQL + Unix + ELT' }));
+    await user.click(screen.getByRole('button', { name: /Kavi study buddy/i }));
+    expect(await screen.findByText('Kavi’s Study Note')).toBeInTheDocument();
+
+    // Navigate 16 days into the past -> selected date stays visible on the 14-day ribbon
+    const prevBtn = screen.getByRole('button', { name: 'Previous day' });
+    for (let i = 0; i < 16; i++) {
+      await user.click(prevBtn);
+    }
+    expect(screen.getByRole('button', { name: 'Jump to Today' })).toBeInTheDocument();
+    const pressedDays = screen.getAllByRole('button', { pressed: true }).filter((el) =>
+      el.getAttribute('aria-label')?.includes('completed'),
+    );
+    expect(pressedDays).toHaveLength(1);
+  });
 });

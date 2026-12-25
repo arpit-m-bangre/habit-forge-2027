@@ -39,9 +39,17 @@
   }
 }
 
+.font-display {
+  font-family: var(--font-display);
+}
+
 .tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.atelier-card {
+  box-shadow: 0 2px 0 var(--border-subtle);
 }
 
 .safe-shell {
@@ -52,16 +60,48 @@
 
 .progress-fill {
   transform-origin: left center;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .interactive-surface {
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+@keyframes kavi-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes kavi-blink {
+  0%, 94%, 100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+.kavi-float {
+  animation: kavi-float 3.8s ease-in-out infinite;
+}
+
+.kavi-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kavi-blink 4.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .progress-fill,
   .interactive-surface {
     transition: none;
+  }
+  .kavi-float,
+  .kavi-blink {
+    animation: none;
   }
 }
