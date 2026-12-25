@@ -17,6 +17,7 @@ import {
   importBackupJson,
 } from '../../db/database.ts';
 import { parseBackupJson, type BackupDryRunResult } from '../../db/schema.ts';
+import { CloudSyncCard } from './CloudSyncCard.tsx';
 
 function downloadTextFile(filename: string, content: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
@@ -84,6 +85,8 @@ export function VaultView() {
 
   return (
     <div className="space-y-6">
+      <CloudSyncCard />
+
       <section
         aria-label="Data backup and export"
         className="studio-panel rounded-[var(--radius-lg)] border p-5 sm:p-6"

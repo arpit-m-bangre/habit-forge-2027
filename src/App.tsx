@@ -5,6 +5,7 @@ import { HabitFormModal } from './components/today/HabitFormModal.tsx';
 import { TodayView } from './components/today/TodayView.tsx';
 import { VaultView } from './components/vault/VaultView.tsx';
 import { HabitProvider, useHabits } from './context/HabitProvider.tsx';
+import { SyncProvider } from './context/SyncProvider.tsx';
 
 function AppShell() {
   const { ready, activeView } = useHabits();
@@ -42,9 +43,11 @@ function AppShell() {
 
 export function App() {
   return (
-    <HabitProvider>
-      <AppShell />
-    </HabitProvider>
+    <SyncProvider>
+      <HabitProvider>
+        <AppShell />
+      </HabitProvider>
+    </SyncProvider>
   );
 }
 
