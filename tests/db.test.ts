@@ -8,7 +8,6 @@ import {
   importBackupJson,
   restoreHabit,
   saveHabit,
-  switchPresetMode,
   toggleGraceShield,
   upsertDailyLog,
 } from '../src/db/database.ts';
@@ -82,19 +81,40 @@ describe('db/database', () => {
     expect(newLog?.completed).toBe(false);
   });
 
-  it('switches preset modes without deleting historical logs', async () => {
+  it('migrates legacy wfh_3h preset cleanly back to Daily 6-Hour Study Plan', async () => {
     const testDb = createTestDb();
-    await ensureSeeded(testDb, 'daily_6h');
-    const sqlHabit = await testDb.habits.get('plan6h_1_sql_unix_elt');
-    await upsertDailyLog(sqlHabit!, '2027-01-04', 1.0, testDb);
+    await testDb.settings.put({ key: 'seeded_v2', value: 'true' });
+    await testDb.settings.put({ key: 'active_preset', value: 'wfh_3h' });
+    await testDb.habits.put({
+      id: 'preset_wfh_delivery',
+      title: 'Workday Delivery & Clean Handoff',
+      category: 'career',
+      kind: 'boolean',
+      target: 1,
+      step: 1,
+      unit: 'done',
+      scheduleDays: [1, 2, 3, 4, 5],
+      presetGroup: 'wfh_3h',
+      sortOrder: 1,
+    });
+    await testDb.dailyLogs.put({
+      id: '2027-01-04:preset_wfh_delivery',
+      dateKey: '2027-01-04',
+      habitId: 'preset_wfh_delivery',
+      value: 1,
+      targetSnapshot: 1,
+      completed: true,
+      updatedAt: '2027-01-04T10:00:00.000Z',
+    });
 
-    await switchPresetMode('wfh_3h', testDb);
+    await ensureSeeded(testDb);
     const activeAfter = (await testDb.habits.toArray()).filter((h) => !h.archivedAt);
     expect(activeAfter).toHaveLength(6);
-    expect(activeAfter.some((h) => h.id === 'preset_wfh_delivery')).toBe(true);
+    expect(activeAfter.some((h) => h.id === 'plan6h_1_sql_unix_elt')).toBe(true);
+    expect(activeAfter.some((h) => h.id === 'preset_wfh_delivery')).toBe(false);
 
-    const preservedLog = await testDb.dailyLogs.get('2027-01-04:plan6h_1_sql_unix_elt');
-    expect(preservedLog?.value).toBe(1.0);
+    const preservedLog = await testDb.dailyLogs.get('2027-01-04:preset_wfh_delivery');
+    expect(preservedLog?.value).toBe(1);
   });
 
   it('enforces max 2 Grace Shields per month', async () => {

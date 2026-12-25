@@ -45,14 +45,12 @@ describe('Habit Forge 2027 UI Integration', () => {
     });
   });
 
-  it('switches preset mode and creates + archives + undoes custom habit', async () => {
+  it('hides Workday 3.0h option and creates + archives + undoes custom habit', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Workday · 3.0h' }));
-    expect(await screen.findByText('Evening Deep Work & DSA')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Workday/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'New Habit' }));
     await user.type(screen.getByLabelText('Habit Title'), 'Read System Design');

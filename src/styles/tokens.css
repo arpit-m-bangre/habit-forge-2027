@@ -1,20 +1,20 @@
-/* Habit Forge 2027 — Chrono Slate Studio Tokens */
+/* Habit Forge 2027 v3 — Obsidian Calm & Ember Glow Tokens (AMOLED-First) */
 
 @font-face {
-  font-family: "Space Grotesk Fallback";
+  font-family: "Outfit Fallback";
   src: local("Segoe UI"), local("Arial");
-  size-adjust: 102%;
+  size-adjust: 100%;
   ascent-override: 96%;
   descent-override: 24%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Manrope Fallback";
+  font-family: "DM Sans Fallback";
   src: local("Segoe UI"), local("Arial");
-  size-adjust: 103%;
-  ascent-override: 98%;
-  descent-override: 26%;
+  size-adjust: 101%;
+  ascent-override: 96%;
+  descent-override: 25%;
   line-gap-override: 0%;
 }
 
@@ -29,108 +29,130 @@
 
 :root,
 [data-theme="light"] {
-  --font-display: "Space Grotesk", "Space Grotesk Fallback", system-ui, -apple-system, sans-serif;
-  --font-sans: "Manrope", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Outfit", "Outfit Fallback", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", "DM Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --bg-canvas: #F4F6F9;
+  /* Warm Alabaster Botanical Light (Ref 2 inspired) */
+  --bg-canvas: #F6F4EF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #E9EEF5;
-  --bg-hover: #DCE4F0;
+  --bg-subtle: #ECE9E0;
+  --bg-hover: #E2DED3;
 
-  --border-subtle: #D5DFEC;
-  --border-strong: #9FB0C7;
+  --border-subtle: #DDD8CB;
+  --border-strong: #B8B09E;
 
-  --text-primary: #0F172A;
-  --text-secondary: #334155;
-  --text-muted: #475569;
+  --text-primary: #141B19;
+  --text-secondary: #384641;
+  --text-muted: #52615B;
   --text-on-accent: #FFFFFF;
 
-  --accent-primary: #1D4ED8;
-  --accent-primary-hover: #1E40AF;
-  --accent-soft: #E8EFFD;
+  /* Emerald-Sage Completion (Refs 2 & 3) */
+  --accent-primary: #0F7657;
+  --accent-primary-hover: #0B5E45;
+  --accent-soft: #E2F4EC;
+  --accent-glow: rgba(15, 118, 87, 0.14);
 
+  /* Ember-Coral Focus & Streaks (Ref 1) */
   --focus-spark: #C2410C;
-  --focus-spark-soft: #FFEDD5;
+  --focus-spark-soft: #FFEDE4;
+  --focus-glow: rgba(194, 65, 12, 0.15);
 
-  --shield-primary: #0F766E;
-  --shield-soft: #CCFBF1;
+  /* Warm Shield Amber */
+  --shield-primary: #9A550C;
+  --shield-soft: #FEF3E2;
 
-  --danger-primary: #B91C1C;
-  --danger-soft: #FEE2E2;
+  --danger-primary: #B42318;
+  --danger-soft: #FEECEB;
 
-  --heat-0: #E6ECF5;
-  --heat-1: #BFDBFE;
-  --heat-2: #60A5FA;
-  --heat-3: #2563EB;
-  --heat-4: #1E3A8A;
-  --heat-freeze: #0D9488;
+  --heat-0: #EAE6DC;
+  --heat-1: #BBE7D4;
+  --heat-2: #6ED0A9;
+  --heat-3: #28A377;
+  --heat-4: #0F7657;
+  --heat-freeze: #D97706;
 
   /* Study Buddy "Kavi" SVG tokens */
-  --buddy-body: #1E293B;
-  --buddy-belly: #E2E8F0;
+  --buddy-body: #1E2E29;
+  --buddy-belly: #DCE7E2;
   --buddy-beak: #EA580C;
-  --buddy-glasses: #0F172A;
+  --buddy-glasses: #141B19;
   --buddy-eye-bg: #FFFFFF;
-  --buddy-pupil: #0F172A;
-  --buddy-desk: #94A3B8;
-  --buddy-lamp: #1D4ED8;
-  --buddy-screen: #1D4ED8;
-  --buddy-halo: #93C5FD;
+  --buddy-pupil: #141B19;
+  --buddy-desk: #ABA28E;
+  --buddy-lamp: #C2410C;
+  --buddy-screen: #0F7657;
+  --buddy-halo: #FDBA74;
 
-  --focus-ring: #1D4ED8;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-float: 0 16px 36px -8px rgba(15, 23, 42, 0.16);
+  --hero-ambient: radial-gradient(circle at 85% 20%, rgba(15, 118, 87, 0.12), rgba(249, 115, 22, 0.06) 45%, transparent 72%);
+  --dock-bg: rgba(255, 255, 255, 0.88);
+  --card-shadow: 0 1px 2px rgba(20, 27, 25, 0.04), 0 8px 24px -16px rgba(20, 27, 25, 0.12);
+  --card-shadow-hover: 0 10px 30px -12px rgba(15, 118, 87, 0.18);
+
+  --focus-ring: #0F7657;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-float: 0 20px 44px -12px rgba(20, 27, 25, 0.18);
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #090D16;
-  --bg-surface: #111827;
-  --bg-subtle: #1A2336;
-  --bg-hover: #243047;
+  /* AMOLED Deep Teal-Obsidian (Xiaomi 11 Lite NE 5G + Refs 3 & 4) */
+  --bg-canvas: #080E0D;
+  --bg-surface: #111918;
+  --bg-subtle: #182322;
+  --bg-hover: #202E2C;
 
-  --border-subtle: #222F46;
-  --border-strong: #384B6B;
+  --border-subtle: #1F2E2C;
+  --border-strong: #324A46;
 
-  --text-primary: #F1F5F9;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --text-on-accent: #06101F;
+  --text-primary: #F2F7F5;
+  --text-secondary: #BDD0CA;
+  --text-muted: #8FA8A0;
+  --text-on-accent: #051610;
 
-  --accent-primary: #60A5FA;
-  --accent-primary-hover: #93C5FD;
-  --accent-soft: #16284C;
+  /* Crisp Emerald-Mint Completion */
+  --accent-primary: #34D399;
+  --accent-primary-hover: #5EEAD4;
+  --accent-soft: #102B22;
+  --accent-glow: rgba(52, 211, 153, 0.18);
 
-  --focus-spark: #FB923C;
-  --focus-spark-soft: #311B0E;
+  /* Luminous Ember-Amber Focus & Streaks */
+  --focus-spark: #FF8A4C;
+  --focus-spark-soft: #2E1A10;
+  --focus-glow: rgba(255, 138, 76, 0.22);
 
-  --shield-primary: #2DD4BF;
-  --shield-soft: #0F2E2B;
+  /* Soft Gold Shield */
+  --shield-primary: #FBBF24;
+  --shield-soft: #2B210B;
 
   --danger-primary: #F87171;
-  --danger-soft: #311518;
+  --danger-soft: #2F1517;
 
-  --heat-0: #1A2336;
-  --heat-1: #1E3A5F;
-  --heat-2: #1D4ED8;
-  --heat-3: #3B82F6;
-  --heat-4: #93C5FD;
-  --heat-freeze: #2DD4BF;
+  --heat-0: #162220;
+  --heat-1: #12382B;
+  --heat-2: #176148;
+  --heat-3: #22986F;
+  --heat-4: #34D399;
+  --heat-freeze: #FBBF24;
 
   /* Study Buddy "Kavi" SVG tokens */
-  --buddy-body: #334155;
-  --buddy-belly: #CBD5E1;
-  --buddy-beak: #FB923C;
-  --buddy-glasses: #F1F5F9;
-  --buddy-eye-bg: #F8FAFC;
-  --buddy-pupil: #090D16;
-  --buddy-desk: #384B6B;
-  --buddy-lamp: #60A5FA;
-  --buddy-screen: #60A5FA;
-  --buddy-halo: #3B82F6;
+  --buddy-body: #2E423E;
+  --buddy-belly: #CBDAD5;
+  --buddy-beak: #FF8A4C;
+  --buddy-glasses: #F2F7F5;
+  --buddy-eye-bg: #F8FAF9;
+  --buddy-pupil: #080E0D;
+  --buddy-desk: #2D423E;
+  --buddy-lamp: #FF8A4C;
+  --buddy-screen: #34D399;
+  --buddy-halo: #FF8A4C;
 
-  --focus-ring: #60A5FA;
-  --shadow-float: 0 20px 42px -10px rgba(2, 6, 23, 0.65);
+  --hero-ambient: radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.16), rgba(255, 138, 76, 0.08) 46%, transparent 72%);
+  --dock-bg: rgba(17, 25, 24, 0.88);
+  --card-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.55);
+  --card-shadow-hover: 0 12px 32px -10px rgba(52, 211, 153, 0.18);
+
+  --focus-ring: #34D399;
+  --shadow-float: 0 24px 50px -12px rgba(0, 0, 0, 0.72);
 }

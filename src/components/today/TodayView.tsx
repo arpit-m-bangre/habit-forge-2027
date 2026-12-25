@@ -7,7 +7,6 @@ import { BooleanHabitCard } from './BooleanHabitCard.tsx';
 import { DateRibbon } from './DateRibbon.tsx';
 import { MetricHabitCard } from './MetricHabitCard.tsx';
 import { NumericHabitCard } from './NumericHabitCard.tsx';
-import { PresetSwitcher } from './PresetSwitcher.tsx';
 import { ScoreBanner } from './ScoreBanner.tsx';
 
 export function TodayView() {
@@ -42,15 +41,11 @@ export function TodayView() {
   const offDayHabits = activeHabits.filter((h) => !isScheduledOn(h.scheduleDays, selectedDate));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <ScoreBanner />
+      <DateRibbon />
 
-      <div className="space-y-3">
-        <DateRibbon />
-        <PresetSwitcher />
-      </div>
-
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="order-1 lg:order-2 lg:sticky lg:top-24">
           <StudyBuddyPod />
         </div>
@@ -64,7 +59,7 @@ export function TodayView() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="interactive-surface mt-4 inline-flex min-h-[42px] items-center rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
+                className="interactive-surface hover-glow-accent mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
               >
                 Add Habit
               </button>
@@ -150,7 +145,7 @@ export function TodayView() {
                 {offDayHabits.map((h) => (
                   <span
                     key={h.id}
-                    className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-secondary)]"
+                    className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-sm text-[var(--text-secondary)]"
                   >
                     {h.title}
                   </span>

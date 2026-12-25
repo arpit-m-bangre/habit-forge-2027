@@ -52,11 +52,11 @@ export function NumericHabitCard({
     <article
       onMouseEnter={(e) => onInspectRect(e.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => onInspectRect(null)}
-      className={`interactive-surface rounded-[var(--radius-lg)] border p-4 sm:p-5 ${
+      className={`habit-card-lift rounded-[var(--radius-lg)] border p-4 sm:p-5 ${
         isFocusing
-          ? 'border-[var(--focus-spark)] bg-[var(--focus-spark-soft)]/30'
+          ? 'border-[var(--focus-spark)] bg-[var(--focus-spark-soft)]/35'
           : done
-            ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]/35'
+            ? 'habit-card-done border-[var(--accent-primary)]/70 bg-[var(--accent-soft)]/30'
             : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
       }`}
     >
@@ -119,10 +119,10 @@ export function NumericHabitCard({
             onClick={onFocusToggle}
             aria-pressed={isFocusing}
             aria-label={isFocusing ? `Pause focus on ${habit.title}` : `Focus on ${habit.title}`}
-            className={`interactive-surface inline-flex min-h-[42px] items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-sm font-semibold ${
+            className={`interactive-surface hover-glow-focus inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${
               isFocusing
                 ? 'border-[var(--focus-spark)] bg-[var(--focus-spark)] text-[var(--text-on-accent)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--focus-spark)]/60 hover:text-[var(--text-primary)]'
             }`}
           >
             {isFocusing ? (
@@ -155,10 +155,10 @@ export function NumericHabitCard({
             type="button"
             onClick={() => onChangeValue(done ? 0 : target)}
             aria-label={done ? `Reset ${habit.title}` : `Complete ${habit.title}`}
-            className={`interactive-surface inline-flex min-h-[42px] items-center gap-1.5 rounded-[var(--radius-sm)] px-3.5 text-sm font-semibold ${
+            className={`interactive-surface hover-glow-accent inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${
               done
                 ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
-                : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]'
+                : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]/60 hover:bg-[var(--bg-subtle)]'
             }`}
           >
             <Check className="h-4 w-4" aria-hidden="true" />

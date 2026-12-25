@@ -154,8 +154,11 @@ export function CloudSyncCard() {
         </form>
       ) : !user ? (
         <div className="mt-4 space-y-4">
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-secondary)]">
-            Connected project: <span className="tabular font-medium text-[var(--text-primary)]">{configUrl}</span>
+          <div className="min-w-0 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-secondary)]">
+            Connected project:{' '}
+            <span className="tabular break-all text-[0.8125rem] font-medium text-[var(--text-primary)]">
+              {configUrl}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -231,7 +234,7 @@ export function CloudSyncCard() {
               Signed in as <span className="font-semibold">{user.email}</span>
             </div>
             <div className="tabular text-[var(--text-muted)]">
-              Last synced: {formatSyncTime(lastSyncedAt)}
+              Auto-sync: 1m &bull; Last: {formatSyncTime(lastSyncedAt)}
             </div>
           </div>
 

@@ -33,6 +33,7 @@ function downloadTextFile(filename: string, content: string, mimeType: string): 
 
 export function VaultView() {
   const { activeHabits, archivedHabits, openEditModal, actions } = useHabits();
+  const visibleArchivedHabits = archivedHabits.filter((h) => h.presetGroup !== 'wfh_3h');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [dryRun, setDryRun] = useState<BackupDryRunResult | null>(null);
@@ -225,16 +226,16 @@ export function VaultView() {
         </ul>
       </section>
 
-      {archivedHabits.length > 0 ? (
+      {visibleArchivedHabits.length > 0 ? (
         <section
           aria-label="Archived habits"
           className="studio-panel rounded-[var(--radius-lg)] border p-5 sm:p-6"
         >
           <h2 className="font-display mb-3.5 text-lg font-semibold text-[var(--text-primary)]">
-            Archived Habits ({archivedHabits.length})
+            Archived Habits ({visibleArchivedHabits.length})
           </h2>
           <ul className="divide-y divide-[var(--border-subtle)]">
-            {archivedHabits.map((h) => (
+            {visibleArchivedHabits.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <div className="font-display truncate text-[1.0625rem] font-semibold text-[var(--text-secondary)]">

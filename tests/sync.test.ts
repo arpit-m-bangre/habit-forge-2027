@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { AUTO_SYNC_INTERVAL_MS } from '../src/context/SyncProvider.tsx';
 import { mergeByUpdatedAt, normalizeSupabaseUrl } from '../src/lib/supabaseSync.ts';
 
 describe('Supabase Sync Helpers', () => {
+  it('configures 1-minute (60s) auto-sync interval', () => {
+    expect(AUTO_SYNC_INTERVAL_MS).toBe(60_000);
+  });
   it('validates https Supabase URLs and trims trailing slashes', () => {
     expect(normalizeSupabaseUrl('https://demo.supabase.co/')).toBe('https://demo.supabase.co');
     expect(normalizeSupabaseUrl('https://demo.supabase.co/rest/v1')).toBe('https://demo.supabase.co');

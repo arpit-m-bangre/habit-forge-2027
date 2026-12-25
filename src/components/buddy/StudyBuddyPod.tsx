@@ -108,7 +108,7 @@ export function StudyBuddyPod() {
   return (
     <aside
       aria-label="Kavi study companion and focus timer"
-      className="studio-panel rounded-[var(--radius-lg)] border p-4 sm:p-5"
+      className="studio-panel hero-spotlight rounded-[var(--radius-lg)] border p-4 sm:p-5"
     >
       <div className="mb-3.5 flex items-center justify-between gap-2">
         <span
@@ -140,6 +140,7 @@ export function StudyBuddyPod() {
               strokeDasharray={ringCircumference}
               strokeDashoffset={ringOffset}
               transform="rotate(-90 23 23)"
+              className="ring-progress"
             />
           </svg>
           <div className="text-right">
