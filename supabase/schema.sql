@@ -80,3 +80,21 @@ drop policy if exists "hf_settings_own" on public.hf_settings;
 create policy "hf_settings_own" on public.hf_settings
   for all using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Enable instant Supabase Realtime WebSocket broadcasts (idempotent)
+do $$
+declare
+  tbl text;
+begin
+  foreach tbl in array array['hf_habits', 'hf_daily_logs', 'hf_freezes', 'hf_settings'] loop
+    if not exists (
+      select 1
+      from pg_publication_tables
+      where pubname = 'supabase_realtime'
+        and schemaname = 'public'
+        and tablename = tbl
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', tbl);
+    end if;
+  end loop;
+end $$;

@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_SYNC_INTERVAL_MS } from '../src/context/SyncProvider.tsx';
+import {
+  AUTO_SYNC_INTERVAL_MS,
+  EDIT_DEBOUNCE_MS,
+  REALTIME_PULL_DEBOUNCE_MS,
+} from '../src/context/SyncProvider.tsx';
 import { mergeByUpdatedAt, normalizeSupabaseUrl } from '../src/lib/supabaseSync.ts';
 
 describe('Supabase Sync Helpers', () => {
-  it('configures 1-minute (60s) auto-sync interval', () => {
+  it('configures 400ms edit debounce, 300ms realtime pull debounce, and 60s safety fallback', () => {
+    expect(EDIT_DEBOUNCE_MS).toBe(400);
+    expect(REALTIME_PULL_DEBOUNCE_MS).toBe(300);
     expect(AUTO_SYNC_INTERVAL_MS).toBe(60_000);
   });
   it('validates https Supabase URLs and trims trailing slashes', () => {

@@ -24,6 +24,8 @@ import {
 } from '../lib/supabaseSync.ts';
 
 export const AUTO_SYNC_INTERVAL_MS = 60_000;
+export const EDIT_DEBOUNCE_MS = 400;
+export const REALTIME_PULL_DEBOUNCE_MS = 300;
 
 export type SyncStatus = 'local' | 'signed_out' | 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
@@ -71,6 +73,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const syncingRef = useRef(false);
   const debounceTimerRef = useRef<number | null>(null);
+  const realtimeTimerRef = useRef<number | null>(null);
 
   const runSync = useCallback(async (activeClient: SupabaseClient, activeUser: User) => {
     if (syncingRef.current) return;
@@ -104,7 +107,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     if (debounceTimerRef.current) window.clearTimeout(debounceTimerRef.current);
     debounceTimerRef.current = window.setTimeout(() => {
       void runSync(client, user);
-    }, 1200);
+    }, EDIT_DEBOUNCE_MS);
   }, [client, user, runSync]);
 
   // Listen to Supabase auth state
@@ -146,9 +149,27 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     };
   }, [client, runSync]);
 
-  // Auto-sync every 1 minute (60s) when visible & online + reconnect/focus pull
+  // Realtime WebSocket push (<500ms) + 60s safety fallback + reconnect/focus pull
   useEffect(() => {
     if (!client || !user) return;
+
+    const triggerRealtimePull = () => {
+      if (realtimeTimerRef.current) window.clearTimeout(realtimeTimerRef.current);
+      realtimeTimerRef.current = window.setTimeout(() => {
+        if (navigator.onLine) {
+          void runSync(client, user);
+        }
+      }, REALTIME_PULL_DEBOUNCE_MS);
+    };
+
+    const userFilter = `user_id=eq.${user.id}`;
+    const channel = client
+      .channel(`hf2027-sync-${user.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hf_habits', filter: userFilter }, triggerRealtimePull)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hf_daily_logs', filter: userFilter }, triggerRealtimePull)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hf_freezes', filter: userFilter }, triggerRealtimePull)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hf_settings', filter: userFilter }, triggerRealtimePull)
+      .subscribe();
 
     const handleOnline = () => {
       void runSync(client, user);
@@ -169,14 +190,17 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       window.clearInterval(intervalId);
+      if (realtimeTimerRef.current) window.clearTimeout(realtimeTimerRef.current);
       window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisibility);
+      void client.removeChannel(channel);
     };
   }, [client, user, runSync]);
 
   useEffect(() => {
     return () => {
       if (debounceTimerRef.current) window.clearTimeout(debounceTimerRef.current);
+      if (realtimeTimerRef.current) window.clearTimeout(realtimeTimerRef.current);
     };
   }, []);
 

@@ -234,7 +234,7 @@ export function CloudSyncCard() {
               Signed in as <span className="font-semibold">{user.email}</span>
             </div>
             <div className="tabular text-[var(--text-muted)]">
-              Auto-sync: 1m &bull; Last: {formatSyncTime(lastSyncedAt)}
+              Realtime + 1m fallback &bull; Last: {formatSyncTime(lastSyncedAt)}
             </div>
           </div>
 

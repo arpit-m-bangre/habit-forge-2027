@@ -55,7 +55,7 @@ export function TopNav() {
         type="button"
         onClick={() => void syncNow()}
         aria-label="Synced with cloud — tap to sync now"
-        title="Auto-syncs every 1 minute. Tap to sync now."
+        title="Realtime sync active (1m backup). Tap to sync now."
         className="interactive-surface inline-flex h-[40px] items-center gap-1.5 rounded-full border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] px-3 text-[0.8125rem] font-semibold text-[var(--accent-primary)]"
       >
         <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
