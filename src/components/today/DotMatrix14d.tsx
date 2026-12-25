@@ -42,7 +42,7 @@ export function DotMatrix14d({
           <span
             key={dateKey}
             title={`${formatLongDate(dateKey)}: ${label}`}
-            className={`h-2.5 w-2.5 rounded-[2px] ${bg}`}
+            className={`h-2.5 w-2.5 rounded-[3px] ${bg}`}
           />
         );
       })}

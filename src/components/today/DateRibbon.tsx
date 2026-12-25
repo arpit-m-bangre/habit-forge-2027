@@ -41,15 +41,15 @@ export function DateRibbon() {
   return (
     <section
       aria-label="Date navigation"
-      className="atelier-card rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4"
+      className="studio-panel rounded-[var(--radius-lg)] border p-4 sm:p-5"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
             {formatLongDate(selectedDate)}
           </h2>
           {selectedDate === todayKey ? (
-            <span className="rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent-primary)]">
+            <span className="rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[0.8125rem] font-semibold text-[var(--accent-primary)]">
               Today
             </span>
           ) : null}
@@ -63,7 +63,7 @@ export function DateRibbon() {
                 setWindowEndKey(todayKey);
                 setSelectedDate(todayKey);
               }}
-              className="interactive-surface min-h-[36px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+              className="interactive-surface min-h-[40px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
             >
               Jump to Today
             </button>
@@ -73,7 +73,7 @@ export function DateRibbon() {
             type="button"
             aria-label="Previous day"
             onClick={() => setSelectedDate(addDays(selectedDate, -1))}
-            className="interactive-surface inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="interactive-surface inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -83,7 +83,7 @@ export function DateRibbon() {
             aria-label="Next day"
             disabled={selectedDate >= todayKey}
             onClick={() => setSelectedDate(addDays(selectedDate, 1))}
-            className="interactive-surface inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
+            className="interactive-surface inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -108,13 +108,13 @@ export function DateRibbon() {
               onClick={() => setSelectedDate(dateKey)}
               aria-label={`${formatLongDate(dateKey)}, ${doneCount} of ${scheduled.length} completed`}
               aria-pressed={isSelected}
-              className={`interactive-surface flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border px-1 py-1.5 ${
+              className={`interactive-surface flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border px-1 py-1.5 ${
                 isSelected
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]'
               }`}
             >
-              <span className="text-[11px] font-medium">{formatShortWeekday(dateKey)}</span>
+              <span className="text-[0.8125rem] font-medium">{formatShortWeekday(dateKey)}</span>
               <span className="tabular text-sm font-semibold">{formatDayNumber(dateKey)}</span>
               <span className="flex h-2.5 items-center justify-center" aria-hidden="true">
                 {isFrozen ? (

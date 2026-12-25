@@ -41,35 +41,35 @@ export function ScoreBanner() {
   return (
     <section
       aria-label="Daily execution summary"
-      className="atelier-card rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+      className="studio-panel rounded-[var(--radius-lg)] border p-5 sm:p-6"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-[var(--text-secondary)]">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-1.5">
+          <p className="text-base font-medium text-[var(--text-secondary)]">
             Daily execution &bull; Stay focused. Stay calm. Be consistent.
           </p>
-          <div className="flex items-baseline gap-3">
-            <span className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+          <div className="flex flex-wrap items-baseline gap-3">
+            <span className="font-display tabular text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
               {completedCount}/{scheduled.length}
             </span>
-            <span className="tabular text-sm font-medium text-[var(--accent-primary)]">
+            <span className="tabular rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2.5 py-1 text-sm font-semibold text-[var(--accent-primary)]">
               {pct}% complete
             </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
-            <div className="text-xs text-[var(--text-muted)]">Study hours</div>
-            <div className="tabular text-base font-semibold text-[var(--text-primary)]">
+        <div className="flex flex-wrap items-stretch gap-3">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+            <div className="text-[0.8125rem] font-medium text-[var(--text-muted)]">Study hours</div>
+            <div className="tabular mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
               {loggedHours.toFixed(1)} / {targetStudyHours.toFixed(1)} hrs
             </div>
           </div>
 
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
-            <div className="text-xs text-[var(--text-muted)]">Active streak</div>
-            <div className="tabular flex items-center gap-1.5 text-base font-semibold text-[var(--text-primary)]">
-              <Flame className="h-4 w-4 text-[var(--shield-primary)]" aria-hidden="true" />
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+            <div className="text-[0.8125rem] font-medium text-[var(--text-muted)]">Active streak</div>
+            <div className="tabular mt-0.5 flex items-center gap-1.5 text-lg font-semibold text-[var(--text-primary)]">
+              <Flame className="h-4 w-4 text-[var(--focus-spark)]" aria-hidden="true" />
               <span>{overallStreak}d</span>
             </div>
           </div>
@@ -78,7 +78,7 @@ export function ScoreBanner() {
             type="button"
             onClick={() => void actions.toggleShield(selectedDate)}
             aria-pressed={isDayFrozen}
-            className={`interactive-surface inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border px-3.5 py-2 text-xs font-semibold ${
+            className={`interactive-surface inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border px-4 py-2.5 text-sm font-semibold ${
               isDayFrozen
                 ? 'border-[var(--shield-primary)] bg-[var(--shield-soft)] text-[var(--shield-primary)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
@@ -98,7 +98,7 @@ export function ScoreBanner() {
         </div>
       </div>
 
-      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]" aria-hidden="true">
+      <div className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]" aria-hidden="true">
         <div
           className="progress-fill h-full w-full rounded-full bg-[var(--accent-primary)]"
           style={{ transform: `scaleX(${Math.min(1, pct / 100)})` }}

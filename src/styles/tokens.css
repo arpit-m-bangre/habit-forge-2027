@@ -1,107 +1,136 @@
-/* Habit Forge 2027 v2 — Warm Kinari Light & Midnight Lamp Dark Atelier Tokens */
+/* Habit Forge 2027 — Chrono Slate Studio Tokens */
+
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Segoe UI"), local("Arial");
+  size-adjust: 102%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Segoe UI"), local("Arial");
+  size-adjust: 103%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Consolas"), local("Courier New");
+  size-adjust: 100%;
+  ascent-override: 97%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
 
 :root,
 [data-theme="light"] {
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --bg-canvas: #FAF7F0;
+  --bg-canvas: #F4F6F9;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F1ECE1;
-  --bg-hover: #E8E1D3;
+  --bg-subtle: #E9EEF5;
+  --bg-hover: #DCE4F0;
 
-  --border-subtle: #DCD4C4;
-  --border-strong: #B8AE9B;
+  --border-subtle: #D5DFEC;
+  --border-strong: #9FB0C7;
 
-  --text-primary: #181A1F;
-  --text-secondary: #494E57;
-  --text-muted: #5F6672;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
   --text-on-accent: #FFFFFF;
 
-  --accent-primary: #1F6E50;
-  --accent-primary-hover: #18573F;
-  --accent-soft: #E3F1EB;
+  --accent-primary: #1D4ED8;
+  --accent-primary-hover: #1E40AF;
+  --accent-soft: #E8EFFD;
 
-  --focus-spark: #B84228;
-  --focus-spark-soft: #FCEAE5;
+  --focus-spark: #C2410C;
+  --focus-spark-soft: #FFEDD5;
 
-  --shield-primary: #9A550C;
-  --shield-soft: #FBF0DF;
+  --shield-primary: #0F766E;
+  --shield-soft: #CCFBF1;
 
-  --danger-primary: #B42318;
-  --danger-soft: #FEECEB;
+  --danger-primary: #B91C1C;
+  --danger-soft: #FEE2E2;
 
-  --heat-0: #EFEAE0;
-  --heat-1: #C4E2D5;
-  --heat-2: #7BBCA1;
-  --heat-3: #378D6A;
-  --heat-4: #1F6E50;
-  --heat-freeze: #D9822B;
+  --heat-0: #E6ECF5;
+  --heat-1: #BFDBFE;
+  --heat-2: #60A5FA;
+  --heat-3: #2563EB;
+  --heat-4: #1E3A8A;
+  --heat-freeze: #0D9488;
 
   /* Study Buddy "Kavi" SVG tokens */
-  --buddy-body: #334155;
+  --buddy-body: #1E293B;
   --buddy-belly: #E2E8F0;
-  --buddy-beak: #C84B31;
-  --buddy-glasses: #181A1F;
+  --buddy-beak: #EA580C;
+  --buddy-glasses: #0F172A;
   --buddy-eye-bg: #FFFFFF;
-  --buddy-pupil: #181A1F;
-  --buddy-desk: #C9B99B;
-  --buddy-lamp: #9A550C;
-  --buddy-screen: #1F6E50;
-  --buddy-halo: #F5D799;
+  --buddy-pupil: #0F172A;
+  --buddy-desk: #94A3B8;
+  --buddy-lamp: #1D4ED8;
+  --buddy-screen: #1D4ED8;
+  --buddy-halo: #93C5FD;
 
-  --focus-ring: #1F6E50;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --focus-ring: #1D4ED8;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-float: 0 16px 36px -8px rgba(15, 23, 42, 0.16);
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #0E1116;
-  --bg-surface: #161B22;
-  --bg-subtle: #1E2530;
-  --bg-hover: #262F3D;
+  --bg-canvas: #090D16;
+  --bg-surface: #111827;
+  --bg-subtle: #1A2336;
+  --bg-hover: #243047;
 
-  --border-subtle: #2B3442;
-  --border-strong: #3E4A5E;
+  --border-subtle: #222F46;
+  --border-strong: #384B6B;
 
-  --text-primary: #F2EFE9;
-  --text-secondary: #AAB2C0;
-  --text-muted: #8B95A5;
-  --text-on-accent: #07130E;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-on-accent: #06101F;
 
-  --accent-primary: #3FB984;
-  --accent-primary-hover: #52C794;
-  --accent-soft: #132B21;
+  --accent-primary: #60A5FA;
+  --accent-primary-hover: #93C5FD;
+  --accent-soft: #16284C;
 
-  --focus-spark: #F0885A;
-  --focus-spark-soft: #2D1C15;
+  --focus-spark: #FB923C;
+  --focus-spark-soft: #311B0E;
 
-  --shield-primary: #E69F45;
-  --shield-soft: #2B2011;
+  --shield-primary: #2DD4BF;
+  --shield-soft: #0F2E2B;
 
-  --danger-primary: #F04438;
-  --danger-soft: #2E1413;
+  --danger-primary: #F87171;
+  --danger-soft: #311518;
 
-  --heat-0: #1E2530;
-  --heat-1: #163729;
-  --heat-2: #225B43;
-  --heat-3: #2E7E5D;
-  --heat-4: #3FB984;
-  --heat-freeze: #E69F45;
+  --heat-0: #1A2336;
+  --heat-1: #1E3A5F;
+  --heat-2: #1D4ED8;
+  --heat-3: #3B82F6;
+  --heat-4: #93C5FD;
+  --heat-freeze: #2DD4BF;
 
   /* Study Buddy "Kavi" SVG tokens */
-  --buddy-body: #475569;
+  --buddy-body: #334155;
   --buddy-belly: #CBD5E1;
-  --buddy-beak: #F0885A;
-  --buddy-glasses: #F2EFE9;
+  --buddy-beak: #FB923C;
+  --buddy-glasses: #F1F5F9;
   --buddy-eye-bg: #F8FAFC;
-  --buddy-pupil: #0E1116;
-  --buddy-desk: #3E4A5E;
-  --buddy-lamp: #E69F45;
-  --buddy-screen: #3FB984;
-  --buddy-halo: #E69F45;
+  --buddy-pupil: #090D16;
+  --buddy-desk: #384B6B;
+  --buddy-lamp: #60A5FA;
+  --buddy-screen: #60A5FA;
+  --buddy-halo: #3B82F6;
 
-  --focus-ring: #52C794;
+  --focus-ring: #60A5FA;
+  --shadow-float: 0 20px 42px -10px rgba(2, 6, 23, 0.65);
 }

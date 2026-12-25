@@ -63,29 +63,31 @@ export function Heatmap2027({
   return (
     <section
       aria-label={`${year} contribution heatmap`}
-      className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+      className="studio-panel rounded-[var(--radius-lg)] border p-5"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">{year} Execution Grid</h2>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+            {year} Execution Grid
+          </h2>
+          <p className="mt-0.5 text-base text-[var(--text-secondary)]">
             Click any cell to inspect or jump to that day.
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+        <div className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-[var(--text-muted)]">
           <span>Less</span>
           {[0, 1, 2, 3, 4].map((lvl) => (
             <span
               key={lvl}
-              className="h-3 w-3 rounded-[2px]"
+              className="h-3.5 w-3.5 rounded-[3px]"
               style={{ backgroundColor: getFill(lvl) }}
               aria-hidden="true"
             />
           ))}
           <span>More</span>
           <span className="ml-2 inline-flex items-center gap-1">
-            <Shield className="h-3 w-3 text-[var(--shield-primary)]" aria-hidden="true" />
+            <Shield className="h-3.5 w-3.5 text-[var(--shield-primary)]" aria-hidden="true" />
             Shield
           </span>
         </div>
@@ -93,7 +95,7 @@ export function Heatmap2027({
 
       <div className="overflow-x-auto pb-2">
         <svg
-          viewBox="0 0 774 124"
+          viewBox="0 0 774 126"
           className="h-auto min-w-[660px] w-full"
           role="img"
           aria-label={`${year} daily habit completion heatmap`}
@@ -112,7 +114,8 @@ export function Heatmap2027({
                   key={`m-${monthIdx}`}
                   x={cell.weekIndex * 14 + 32}
                   y={12}
-                  fontSize="9.5"
+                  fontSize="10.5"
+                  fontWeight="600"
                   fill="var(--text-muted)"
                   fontFamily="var(--font-sans)"
                 >
@@ -131,8 +134,9 @@ export function Heatmap2027({
             <text
               key={d.label}
               x={2}
-              y={d.row * 14 + 29}
-              fontSize="9"
+              y={d.row * 14 + 30}
+              fontSize="10"
+              fontWeight="500"
               fill="var(--text-muted)"
               fontFamily="var(--font-sans)"
             >
@@ -144,7 +148,7 @@ export function Heatmap2027({
             if (!cell.inYear) return null;
             const stat = cellStats.get(cell.dateKey);
             const x = cell.weekIndex * 14 + 32;
-            const y = cell.dayOfWeek * 14 + 20;
+            const y = cell.dayOfWeek * 14 + 21;
             const fill = getFill(stat?.level ?? 0);
             const isInspected = inspectedKey === cell.dateKey;
 
@@ -181,21 +185,21 @@ export function Heatmap2027({
       </div>
 
       {inspectedKey && inspected ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm">
           <div className="text-[var(--text-primary)]">
             <span className="font-semibold">{formatLongDate(inspectedKey)}</span>
             <span className="mx-2 text-[var(--text-muted)]">|</span>
-            <span className="tabular">
+            <span className="tabular font-medium">
               {inspected.done}/{inspected.scheduled} completed
             </span>
             {inspected.frozen ? (
-              <span className="ml-2 font-medium text-[var(--shield-primary)]">Grace Shield active</span>
+              <span className="ml-2 font-semibold text-[var(--shield-primary)]">Grace Shield active</span>
             ) : null}
           </div>
           <button
             type="button"
             onClick={() => onSelectDate(inspectedKey)}
-            className="interactive-surface rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2.5 py-1 font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-hover)]"
+            className="interactive-surface min-h-[36px] rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-3 font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-hover)]"
           >
             Open Day
           </button>

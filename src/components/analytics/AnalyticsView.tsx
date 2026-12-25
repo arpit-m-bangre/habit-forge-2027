@@ -69,17 +69,21 @@ export function AnalyticsView() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1" role="group" aria-label="Time window">
+        <div
+          className="flex flex-wrap items-center gap-1 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+          role="group"
+          aria-label="Time window"
+        >
           {PERIODS.map((p) => (
             <button
               key={p.key}
               type="button"
               onClick={() => setPeriod(p.key)}
               aria-pressed={period === p.key}
-              className={`interactive-surface min-h-[36px] rounded-[var(--radius-sm)] px-3 text-xs font-semibold ${
+              className={`interactive-surface min-h-[40px] rounded-[var(--radius-sm)] px-3.5 text-sm font-semibold ${
                 period === p.key
                   ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
               }`}
             >
               {p.label}
@@ -87,17 +91,17 @@ export function AnalyticsView() {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {[2026, 2027].map((yr) => (
             <button
               key={yr}
               type="button"
               onClick={() => setYear(yr)}
               aria-pressed={year === yr}
-              className={`tabular interactive-surface min-h-[36px] rounded-[var(--radius-sm)] border px-3 text-xs font-semibold ${
+              className={`tabular interactive-surface min-h-[40px] rounded-[var(--radius-sm)] border px-3.5 text-sm font-semibold ${
                 year === yr
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
               }`}
             >
               {yr}
@@ -106,31 +110,31 @@ export function AnalyticsView() {
         </div>
       </div>
 
-      <section aria-label="Period summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-          <div className="text-xs text-[var(--text-muted)]">Completion Rate</div>
-          <div className="tabular mt-1 text-2xl font-bold text-[var(--text-primary)]">
+      <section aria-label="Period summary" className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <div className="studio-panel rounded-[var(--radius-lg)] border p-5">
+          <div className="font-display text-sm font-semibold text-[var(--text-muted)]">Completion Rate</div>
+          <div className="tabular mt-1.5 text-3xl font-bold text-[var(--text-primary)]">
             {periodStats.rate}%
           </div>
-          <div className="tabular mt-0.5 text-xs text-[var(--text-secondary)]">
+          <div className="tabular mt-1 text-sm text-[var(--text-secondary)]">
             {periodStats.totalDone} / {periodStats.totalScheduled} checks
           </div>
         </div>
 
-        <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-          <div className="text-xs text-[var(--text-muted)]">Focused Deep Work</div>
-          <div className="tabular mt-1 text-2xl font-bold text-[var(--text-primary)]">
+        <div className="studio-panel rounded-[var(--radius-lg)] border p-5">
+          <div className="font-display text-sm font-semibold text-[var(--text-muted)]">Focused Deep Work</div>
+          <div className="tabular mt-1.5 text-3xl font-bold text-[var(--text-primary)]">
             {periodStats.totalHours.toFixed(1)} hrs
           </div>
-          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">Last {lookbackDays} days</div>
+          <div className="mt-1 text-sm text-[var(--text-secondary)]">Last {lookbackDays} days</div>
         </div>
 
-        <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-          <div className="text-xs text-[var(--text-muted)]">Grace Shields Used</div>
-          <div className="tabular mt-1 text-2xl font-bold text-[var(--text-primary)]">
+        <div className="studio-panel rounded-[var(--radius-lg)] border p-5">
+          <div className="font-display text-sm font-semibold text-[var(--text-muted)]">Grace Shields Used</div>
+          <div className="tabular mt-1.5 text-3xl font-bold text-[var(--text-primary)]">
             {freezesSet.size}
           </div>
-          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">All recorded months</div>
+          <div className="mt-1 text-sm text-[var(--text-secondary)]">All recorded months</div>
         </div>
       </section>
 
@@ -155,16 +159,18 @@ export function AnalyticsView() {
 
         <section
           aria-label="Habit streak breakdown"
-          className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+          className="studio-panel rounded-[var(--radius-lg)] border p-5"
         >
-          <h2 className="mb-3 text-base font-semibold text-[var(--text-primary)]">Habit Breakdown</h2>
+          <h2 className="font-display mb-3.5 text-lg font-semibold text-[var(--text-primary)]">
+            Habit Breakdown
+          </h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
-                  <th className="py-2 pr-3 font-medium">Habit</th>
-                  <th className="py-2 px-2 font-medium text-right">Current</th>
-                  <th className="py-2 pl-2 font-medium text-right">Best</th>
+                  <th className="py-2.5 pr-3 font-semibold">Habit</th>
+                  <th className="py-2.5 px-2 text-right font-semibold">Current</th>
+                  <th className="py-2.5 pl-2 text-right font-semibold">Best</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -177,11 +183,11 @@ export function AnalyticsView() {
                   );
                   return (
                     <tr key={h.id}>
-                      <td className="py-2.5 pr-3 font-medium text-[var(--text-primary)]">{h.title}</td>
-                      <td className="tabular py-2.5 px-2 text-right font-semibold text-[var(--accent-primary)]">
+                      <td className="py-3 pr-3 font-medium text-[var(--text-primary)]">{h.title}</td>
+                      <td className="tabular py-3 px-2 text-right font-semibold text-[var(--accent-primary)]">
                         {s.current}d
                       </td>
-                      <td className="tabular py-2.5 pl-2 text-right text-[var(--text-secondary)]">
+                      <td className="tabular py-3 pl-2 text-right text-[var(--text-secondary)]">
                         {s.longest}d
                       </td>
                     </tr>
