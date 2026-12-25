@@ -56,7 +56,7 @@ export function AnalyticsView() {
         totalScheduled += 1;
         const log = logsByDateAndHabit.get(`${key}:${h.id}`);
         if (isHabitCompletedForLog(h, log)) totalDone += 1;
-        if (h.unit === 'hrs' && h.category !== 'body' && log) {
+        if (h.unit === 'hrs' && !h.id.includes('sleep') && log) {
           totalHours += log.value;
         }
       }

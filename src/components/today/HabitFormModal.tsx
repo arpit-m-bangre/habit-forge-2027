@@ -17,6 +17,7 @@ export function HabitFormModal() {
   const { isFormOpen, editingHabit, closeFormModal, actions } = useHabits();
 
   const [title, setTitle] = useState('');
+  const [subtitle, setSubtitle] = useState('');
   const [category, setCategory] = useState<HabitCategory>('code');
   const [kind, setKind] = useState<HabitKind>('boolean');
   const [target, setTarget] = useState('1');
@@ -29,6 +30,7 @@ export function HabitFormModal() {
     if (!isFormOpen) return;
     if (editingHabit) {
       setTitle(editingHabit.title);
+      setSubtitle(editingHabit.subtitle ?? '');
       setCategory(editingHabit.category);
       setKind(editingHabit.kind);
       setTarget(String(editingHabit.target));
@@ -37,6 +39,7 @@ export function HabitFormModal() {
       setScheduleDays(editingHabit.scheduleDays);
     } else {
       setTitle('');
+      setSubtitle('');
       setCategory('code');
       setKind('boolean');
       setTarget('1');
@@ -116,6 +119,7 @@ export function HabitFormModal() {
       sortOrder: editingHabit?.sortOrder,
       presetGroup: editingHabit?.presetGroup ?? 'custom',
       title: cleanTitle,
+      subtitle: subtitle.trim() || undefined,
       category,
       kind,
       target: numTarget,
@@ -161,6 +165,22 @@ export function HabitFormModal() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Read 20 pages…"
+              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="habit-subtitle" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+              Plan Note (Optional)
+            </label>
+            <input
+              id="habit-subtitle"
+              name="subtitle"
+              type="text"
+              autoComplete="off"
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              placeholder="e.g. 30-day → 15-day → 7-day plan…"
               className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
             />
           </div>

@@ -21,12 +21,14 @@ export function ScoreBanner() {
   const scheduled = activeHabits.filter((h) => isScheduledOn(h.scheduleDays, selectedDate));
   let completedCount = 0;
   let loggedHours = 0;
+  let targetStudyHours = 0;
 
   for (const habit of scheduled) {
     const log = logsByDateAndHabit.get(`${selectedDate}:${habit.id}`);
     if (isHabitCompletedForLog(habit, log)) completedCount += 1;
-    if (habit.unit === 'hrs' && habit.category !== 'body' && log) {
-      loggedHours += log.value;
+    if (habit.unit === 'hrs' && !habit.id.includes('sleep')) {
+      targetStudyHours += log?.targetSnapshot ?? habit.target;
+      if (log) loggedHours += log.value;
     }
   }
 
@@ -43,7 +45,9 @@ export function ScoreBanner() {
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-[var(--text-secondary)]">Daily execution</p>
+          <p className="text-sm font-medium text-[var(--text-secondary)]">
+            Daily execution &bull; Stay focused. Stay calm. Be consistent.
+          </p>
           <div className="flex items-baseline gap-3">
             <span className="tabular text-3xl font-bold tracking-tight text-[var(--text-primary)]">
               {completedCount}/{scheduled.length}
@@ -56,9 +60,9 @@ export function ScoreBanner() {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
-            <div className="text-xs text-[var(--text-muted)]">Focused hours</div>
+            <div className="text-xs text-[var(--text-muted)]">Study hours</div>
             <div className="tabular text-base font-semibold text-[var(--text-primary)]">
-              {loggedHours.toFixed(1)} hrs
+              {loggedHours.toFixed(1)} / {targetStudyHours.toFixed(1)} hrs
             </div>
           </div>
 

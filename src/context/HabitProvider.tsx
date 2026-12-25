@@ -209,7 +209,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
   const freezes = useLiveQuery(() => db.freezes.toArray(), [], []) ?? [];
   const presetSetting = useLiveQuery(() => db.settings.get('active_preset'), [], undefined);
 
-  const activePreset = (presetSetting?.value as PresetKey | undefined) ?? 'bridge_4h';
+  const activePreset = (presetSetting?.value as PresetKey | undefined) ?? 'daily_6h';
 
   const activeHabits = useMemo(() => habits.filter((h) => !h.archivedAt), [habits]);
   const archivedHabits = useMemo(() => habits.filter((h) => Boolean(h.archivedAt)), [habits]);

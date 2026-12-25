@@ -30,47 +30,71 @@ afterEach(async () => {
 });
 
 describe('db/database', () => {
-  it('seeds idempotently even when called concurrently', async () => {
+  it('seeds Daily 6-Hour Study Plan idempotently even when called concurrently', async () => {
     const testDb = createTestDb();
     await Promise.all([ensureSeeded(testDb), ensureSeeded(testDb)]);
     const allHabits = await testDb.habits.toArray();
     const active = allHabits.filter((h) => !h.archivedAt);
-    expect(active).toHaveLength(5);
-    expect(allHabits.length).toBeGreaterThan(10);
+    expect(active).toHaveLength(6);
+    const totalHours = active.reduce((acc, h) => acc + h.target, 0);
+    expect(totalHours).toBe(6.0);
+  });
+
+  it('migrates legacy seeded_v1 DB to seeded_v2 while preserving custom habits', async () => {
+    const testDb = createTestDb();
+    await testDb.settings.put({ key: 'seeded_v1', value: 'true' });
+    await testDb.habits.put({
+      id: 'custom_1',
+      title: 'My Custom Habit',
+      category: 'mind',
+      kind: 'boolean',
+      target: 1,
+      step: 1,
+      unit: 'done',
+      scheduleDays: [0, 1, 2, 3, 4, 5, 6],
+      presetGroup: 'custom',
+      sortOrder: 99,
+    });
+
+    await ensureSeeded(testDb);
+    const active = (await testDb.habits.toArray()).filter((h) => !h.archivedAt);
+    expect(active.some((h) => h.id === 'plan6h_1_sql_unix_elt')).toBe(true);
+    expect(active.some((h) => h.id === 'custom_1')).toBe(true);
   });
 
   it('preserves historical targetSnapshot when habit target is edited later', async () => {
     const testDb = createTestDb();
     await ensureSeeded(testDb);
-    const codeHabit = await testDb.habits.get('preset_bridge_code');
-    expect(codeHabit).toBeDefined();
+    const sqlHabit = await testDb.habits.get('plan6h_1_sql_unix_elt');
+    expect(sqlHabit).toBeDefined();
 
-    await upsertDailyLog(codeHabit!, '2027-01-04', 2.0, testDb);
-    await saveHabit({ ...codeHabit!, target: 4.0 }, testDb);
+    await upsertDailyLog(sqlHabit!, '2027-01-04', 1.0, testDb);
+    await saveHabit({ ...sqlHabit!, target: 2.0 }, testDb);
 
-    const updatedHabit = await testDb.habits.get('preset_bridge_code');
-    await upsertDailyLog(updatedHabit!, '2027-01-05', 2.0, testDb);
+    const updatedHabit = await testDb.habits.get('plan6h_1_sql_unix_elt');
+    await upsertDailyLog(updatedHabit!, '2027-01-05', 1.0, testDb);
 
-    const pastLog = await testDb.dailyLogs.get('2027-01-04:preset_bridge_code');
-    const newLog = await testDb.dailyLogs.get('2027-01-05:preset_bridge_code');
-    expect(pastLog?.targetSnapshot).toBe(2.0);
+    const pastLog = await testDb.dailyLogs.get('2027-01-04:plan6h_1_sql_unix_elt');
+    const newLog = await testDb.dailyLogs.get('2027-01-05:plan6h_1_sql_unix_elt');
+    expect(pastLog?.targetSnapshot).toBe(1.0);
     expect(pastLog?.completed).toBe(true);
-    expect(newLog?.targetSnapshot).toBe(4.0);
+    expect(newLog?.targetSnapshot).toBe(2.0);
     expect(newLog?.completed).toBe(false);
   });
 
   it('switches preset modes without deleting historical logs', async () => {
     const testDb = createTestDb();
-    await ensureSeeded(testDb, 'bridge_4h');
-    const bridgeCode = await testDb.habits.get('preset_bridge_code');
-    await upsertDailyLog(bridgeCode!, '2027-01-04', 2.0, testDb);
+    await ensureSeeded(testDb, 'daily_6h');
+    const sqlHabit = await testDb.habits.get('plan6h_1_sql_unix_elt');
+    await upsertDailyLog(sqlHabit!, '2027-01-04', 1.0, testDb);
 
-    await switchPresetMode('full_6h', testDb);
+    await switchPresetMode('wfh_3h', testDb);
     const activeAfter = (await testDb.habits.toArray()).filter((h) => !h.archivedAt);
     expect(activeAfter).toHaveLength(6);
+    expect(activeAfter.some((h) => h.id === 'preset_wfh_delivery')).toBe(true);
 
-    const preservedLog = await testDb.dailyLogs.get('2027-01-04:preset_bridge_code');
-    expect(preservedLog?.value).toBe(2.0);
+    const preservedLog = await testDb.dailyLogs.get('2027-01-04:plan6h_1_sql_unix_elt');
+    expect(preservedLog?.value).toBe(1.0);
   });
 
   it('enforces max 2 Grace Shields per month', async () => {
@@ -86,7 +110,6 @@ describe('db/database', () => {
     expect(r3.active).toBe(false);
     expect(r3.error).toContain('2/2');
 
-    // Can toggle off an existing shield
     const rOff = await toggleGraceShield('2027-01-05', 'Sick', testDb);
     expect(rOff.active).toBe(false);
   });
@@ -94,19 +117,19 @@ describe('db/database', () => {
   it('archives and restores a habit cleanly', async () => {
     const testDb = createTestDb();
     await ensureSeeded(testDb);
-    await archiveHabit('preset_bridge_skincare', testDb);
-    const archived = await testDb.habits.get('preset_bridge_skincare');
+    await archiveHabit('plan6h_6_sql_650', testDb);
+    const archived = await testDb.habits.get('plan6h_6_sql_650');
     expect(archived?.archivedAt).toBeDefined();
 
-    await restoreHabit('preset_bridge_skincare', testDb);
-    const restored = await testDb.habits.get('preset_bridge_skincare');
+    await restoreHabit('plan6h_6_sql_650', testDb);
+    const restored = await testDb.habits.get('plan6h_6_sql_650');
     expect(restored?.archivedAt).toBeUndefined();
   });
 
   it('validates JSON backup via Zod and rejects corrupt files safely', async () => {
     const testDb = createTestDb();
     await ensureSeeded(testDb);
-    const habit = await testDb.habits.get('preset_bridge_skincare');
+    const habit = await testDb.habits.get('plan6h_1_sql_unix_elt');
     await upsertDailyLog(habit!, '2027-01-04', 1, testDb);
 
     const payload = await exportBackupJson(testDb);
@@ -123,10 +146,10 @@ describe('db/database', () => {
     if (parsedOk.ok) {
       await importBackupJson(parsedOk.payload, 'replace', secondDb);
     }
-    const importedLog = await secondDb.dailyLogs.get('2027-01-04:preset_bridge_skincare');
+    const importedLog = await secondDb.dailyLogs.get('2027-01-04:plan6h_1_sql_unix_elt');
     expect(importedLog?.completed).toBe(true);
 
     const csv = await exportLogsCsv(secondDb);
-    expect(csv).toContain('2027-01-04,preset_bridge_skincare');
+    expect(csv).toContain('2027-01-04,plan6h_1_sql_unix_elt');
   });
 });

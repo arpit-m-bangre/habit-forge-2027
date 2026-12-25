@@ -2,12 +2,13 @@ import { z } from 'zod';
 
 export type HabitKind = 'boolean' | 'numeric' | 'metric';
 export type HabitCategory = 'code' | 'body' | 'mind' | 'career';
-export type PresetKey = 'bridge_4h' | 'full_6h' | 'wfh_3h';
-export type PresetGroup = PresetKey | 'custom';
+export type PresetKey = 'daily_6h' | 'wfh_3h';
+export type PresetGroup = PresetKey | 'bridge_4h' | 'full_6h' | 'custom';
 
 export interface Habit {
   id: string;
   title: string;
+  subtitle?: string;
   category: HabitCategory;
   kind: HabitKind;
   target: number;
@@ -42,13 +43,14 @@ export interface AppSettings {
 export const HabitSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1).max(120),
+  subtitle: z.string().max(200).optional(),
   category: z.enum(['code', 'body', 'mind', 'career']),
   kind: z.enum(['boolean', 'numeric', 'metric']),
   target: z.number().finite().positive(),
   step: z.number().finite().positive(),
   unit: z.string().min(1).max(20),
   scheduleDays: z.array(z.number().int().min(0).max(6)).min(1),
-  presetGroup: z.enum(['bridge_4h', 'full_6h', 'wfh_3h', 'custom']),
+  presetGroup: z.enum(['daily_6h', 'bridge_4h', 'full_6h', 'wfh_3h', 'custom']),
   sortOrder: z.number().int().min(0),
   archivedAt: z.string().optional(),
 });

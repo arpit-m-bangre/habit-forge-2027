@@ -15,27 +15,32 @@ describe('Habit Forge 2027 UI Integration', () => {
     window.history.replaceState({}, '', '/');
   });
 
-  it('renders seeded habits, toggles completion, and steps numeric targets', async () => {
+  it('renders Daily 6-Hour Study Plan habits and updates study hours on step/complete', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(await screen.findByText('Cold Code & GitHub Commit')).toBeInTheDocument();
-    expect(screen.getByText('AM / PM Skincare Routine')).toBeInTheDocument();
+    expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
+    expect(screen.getByText('2. Python + Pandas')).toBeInTheDocument();
+    expect(screen.getByText('3. Live Class')).toBeInTheDocument();
+    expect(screen.getByText('4. Notes + Practice')).toBeInTheDocument();
+    expect(screen.getByText('5. Reading Notes')).toBeInTheDocument();
+    expect(screen.getByText('6. SQL 650 Code Bank')).toBeInTheDocument();
+    expect(screen.getByText('0.0 / 6.0 hrs')).toBeInTheDocument();
 
-    // Toggle boolean habit
-    const skincareBtn = screen.getByRole('button', { name: /^AM \/ PM Skincare Routine/i });
-    await user.click(skincareBtn);
+    const incSql = screen.getByRole('button', {
+      name: /Increase 1\. SQL \+ Unix \+ ELT/i,
+    });
+    await user.click(incSql);
     await waitFor(() => {
-      expect(skincareBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText('0.5 / 6.0 hrs')).toBeInTheDocument();
     });
 
-    // Step numeric habit
-    const incCode = screen.getByRole('button', {
-      name: /Increase Cold Code & GitHub Commit/i,
+    const completeNotes = screen.getByRole('button', {
+      name: /^Complete 4\. Notes \+ Practice/i,
     });
-    await user.click(incCode);
+    await user.click(completeNotes);
     await waitFor(() => {
-      expect(screen.getByText('0.5 hrs')).toBeInTheDocument();
+      expect(screen.getByText('2.0 / 6.0 hrs')).toBeInTheDocument();
     });
   });
 
@@ -43,19 +48,16 @@ describe('Habit Forge 2027 UI Integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(await screen.findByText('Cold Code & GitHub Commit')).toBeInTheDocument();
+    expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
 
-    // Switch to Sprint 6.0h preset
-    await user.click(screen.getByRole('button', { name: 'Sprint · 6.0h' }));
-    expect(await screen.findByText('Track 1 · Python & DataFrames')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Workday · 3.0h' }));
+    expect(await screen.findByText('Evening Deep Work & DSA')).toBeInTheDocument();
 
-    // Create custom habit
     await user.click(screen.getByRole('button', { name: 'New Habit' }));
     await user.type(screen.getByLabelText('Habit Title'), 'Read System Design');
     await user.click(screen.getByRole('button', { name: 'Create Habit' }));
     expect(await screen.findByText('Read System Design')).toBeInTheDocument();
 
-    // Archive custom habit and click Undo
     await user.click(screen.getByRole('button', { name: 'Archive Read System Design' }));
     await waitFor(() => {
       expect(screen.queryByText('Read System Design')).not.toBeInTheDocument();
@@ -69,7 +71,7 @@ describe('Habit Forge 2027 UI Integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(await screen.findByText('Daily execution')).toBeInTheDocument();
+    expect(await screen.findByText(/Stay focused\. Stay calm\. Be consistent\./i)).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: '2027 Ledger' })[0]!);
     expect(await screen.findByText('Weekday Consistency')).toBeInTheDocument();

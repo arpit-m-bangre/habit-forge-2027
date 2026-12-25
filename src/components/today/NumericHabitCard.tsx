@@ -46,7 +46,10 @@ export function NumericHabitCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="text-sm font-semibold text-[var(--text-primary)]">{habit.title}</div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+          {habit.subtitle ? (
+            <p className="text-xs text-[var(--text-secondary)]">{habit.subtitle}</p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
             <span className="capitalize">{habit.category}</span>
             <span className="tabular inline-flex items-center gap-1">
               <Flame className="h-3.5 w-3.5 text-[var(--shield-primary)]" aria-hidden="true" />
@@ -77,7 +80,7 @@ export function NumericHabitCard({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="tabular text-sm font-semibold text-[var(--text-primary)]">
-          {value} <span className="text-[var(--text-muted)] font-normal">/ {target} {habit.unit}</span>
+          {value} <span className="text-[var(--text-muted)] font-normal">/ {target} {habit.unit}{target === 0.5 && habit.unit === 'hrs' ? ' (30 min)' : ''}</span>
         </div>
 
         <div className="flex items-center gap-1.5">

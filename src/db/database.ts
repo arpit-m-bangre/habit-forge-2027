@@ -32,15 +32,23 @@ export const db = new HabitForgeDB();
 
 export async function ensureSeeded(
   targetDb: HabitForgeDB = db,
-  initialPreset: PresetKey = 'bridge_4h',
+  initialPreset: PresetKey = 'daily_6h',
 ): Promise<void> {
   await targetDb.transaction('rw', targetDb.habits, targetDb.settings, async () => {
-    const seeded = await targetDb.settings.get('seeded_v1');
-    if (seeded?.value === 'true') {
+    const seededV2 = await targetDb.settings.get('seeded_v2');
+    if (seededV2?.value === 'true') {
       return;
     }
 
     const nowIso = new Date().toISOString();
+    const seedIds = new Set(SEED_HABITS.map((h) => h.id));
+    const existing = await targetDb.habits.toArray();
+    for (const h of existing) {
+      if (h.presetGroup !== 'custom' && !seedIds.has(h.id) && !h.archivedAt) {
+        await targetDb.habits.update(h.id, { archivedAt: nowIso });
+      }
+    }
+
     const initialHabits: Habit[] = SEED_HABITS.map((h) => ({
       ...h,
       archivedAt: h.presetGroup === initialPreset ? undefined : nowIso,
@@ -49,6 +57,7 @@ export async function ensureSeeded(
     await targetDb.habits.bulkPut(initialHabits);
     await targetDb.settings.bulkPut([
       { key: 'seeded_v1', value: 'true' },
+      { key: 'seeded_v2', value: 'true' },
       { key: 'active_preset', value: initialPreset },
     ]);
   });
@@ -224,6 +233,7 @@ export async function importBackupJson(
       if (payload.freezes.length > 0) await targetDb.freezes.bulkPut(payload.freezes);
       if (payload.settings.length > 0) await targetDb.settings.bulkPut(payload.settings);
       await targetDb.settings.put({ key: 'seeded_v1', value: 'true' });
+      await targetDb.settings.put({ key: 'seeded_v2', value: 'true' });
     },
   );
 }
