@@ -41,7 +41,7 @@ export function ScoreBanner() {
   return (
     <section
       aria-label="Daily execution summary"
-      className="studio-panel rounded-[var(--radius-lg)] border p-5 sm:p-6"
+      className="studio-panel hero-spotlight rounded-[var(--radius-lg)] border p-5 sm:p-6"
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1.5">
@@ -52,21 +52,21 @@ export function ScoreBanner() {
             <span className="font-display tabular text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
               {completedCount}/{scheduled.length}
             </span>
-            <span className="tabular rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2.5 py-1 text-sm font-semibold text-[var(--accent-primary)]">
+            <span className="tabular rounded-full bg-[var(--accent-soft)] px-3 py-1 text-sm font-semibold text-[var(--accent-primary)]">
               {pct}% complete
             </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-stretch gap-3">
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+        <div className="flex flex-wrap items-stretch gap-2.5 sm:gap-3">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 px-3.5 py-2.5">
             <div className="text-[0.8125rem] font-medium text-[var(--text-muted)]">Study hours</div>
             <div className="tabular mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
               {loggedHours.toFixed(1)} / {targetStudyHours.toFixed(1)} hrs
             </div>
           </div>
 
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 px-3.5 py-2.5">
             <div className="text-[0.8125rem] font-medium text-[var(--text-muted)]">Active streak</div>
             <div className="tabular mt-0.5 flex items-center gap-1.5 text-lg font-semibold text-[var(--text-primary)]">
               <Flame className="h-4 w-4 text-[var(--focus-spark)]" aria-hidden="true" />
@@ -78,10 +78,10 @@ export function ScoreBanner() {
             type="button"
             onClick={() => void actions.toggleShield(selectedDate)}
             aria-pressed={isDayFrozen}
-            className={`interactive-surface inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border px-4 py-2.5 text-sm font-semibold ${
+            className={`interactive-surface inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold ${
               isDayFrozen
                 ? 'border-[var(--shield-primary)] bg-[var(--shield-soft)] text-[var(--shield-primary)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
             }`}
           >
             {isDayFrozen ? (

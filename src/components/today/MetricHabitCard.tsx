@@ -50,9 +50,9 @@ export function MetricHabitCard({
 
   return (
     <article
-      className={`interactive-surface rounded-[var(--radius-lg)] border p-4 sm:p-5 ${
+      className={`habit-card-lift rounded-[var(--radius-lg)] border p-4 sm:p-5 ${
         done
-          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]/35'
+          ? 'habit-card-done border-[var(--accent-primary)]/70 bg-[var(--accent-soft)]/30'
           : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
       }`}
     >

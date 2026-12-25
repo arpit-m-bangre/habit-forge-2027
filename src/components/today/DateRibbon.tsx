@@ -108,21 +108,21 @@ export function DateRibbon() {
               onClick={() => setSelectedDate(dateKey)}
               aria-label={`${formatLongDate(dateKey)}, ${doneCount} of ${scheduled.length} completed`}
               aria-pressed={isSelected}
-              className={`interactive-surface flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border px-1 py-1.5 ${
+              className={`interactive-surface flex min-h-[62px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border px-1 py-1.5 ${
                 isSelected
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--text-on-accent)] shadow-sm'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]'
               }`}
             >
               <span className="text-[0.8125rem] font-medium">{formatShortWeekday(dateKey)}</span>
-              <span className="tabular text-sm font-semibold">{formatDayNumber(dateKey)}</span>
+              <span className="tabular text-sm font-bold">{formatDayNumber(dateKey)}</span>
               <span className="flex h-2.5 items-center justify-center" aria-hidden="true">
                 {isFrozen ? (
-                  <Shield className="h-2.5 w-2.5 text-[var(--shield-primary)]" />
+                  <Shield className={`h-2.5 w-2.5 ${isSelected ? 'text-[var(--text-on-accent)]' : 'text-[var(--shield-primary)]'}`} />
                 ) : allDone ? (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+                  <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-[var(--text-on-accent)]' : 'bg-[var(--accent-primary)]'}`} />
                 ) : partial ? (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--border-strong)]" />
+                  <span className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-[var(--text-on-accent)]/70' : 'bg-[var(--focus-spark)]'}`} />
                 ) : (
                   <span className="h-1 w-1 rounded-full bg-transparent" />
                 )}

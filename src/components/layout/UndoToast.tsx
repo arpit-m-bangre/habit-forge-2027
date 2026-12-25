@@ -9,7 +9,7 @@ export function UndoToast() {
     <div
       role="status"
       aria-live="polite"
-      className="studio-float fixed bottom-4 right-4 left-4 sm:left-auto z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3"
+      className="studio-float fixed bottom-[5.25rem] lg:bottom-4 right-4 left-4 sm:left-auto z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3"
     >
       <span className="text-base font-medium text-[var(--text-primary)]">{toast.message}</span>
       <div className="flex shrink-0 items-center gap-2">

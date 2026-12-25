@@ -23,6 +23,8 @@ import {
   type SupabaseConfig,
 } from '../lib/supabaseSync.ts';
 
+export const AUTO_SYNC_INTERVAL_MS = 60_000;
+
 export type SyncStatus = 'local' | 'signed_out' | 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface SyncContextValue {
@@ -144,7 +146,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     };
   }, [client, runSync]);
 
-  // Auto-sync on reconnect & tab focus
+  // Auto-sync every 1 minute (60s) when visible & online + reconnect/focus pull
   useEffect(() => {
     if (!client || !user) return;
 
@@ -157,9 +159,16 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        void runSync(client, user);
+      }
+    }, AUTO_SYNC_INTERVAL_MS);
+
     window.addEventListener('online', handleOnline);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      window.clearInterval(intervalId);
       window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisibility);
     };

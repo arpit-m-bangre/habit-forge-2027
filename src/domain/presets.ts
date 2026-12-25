@@ -12,18 +12,12 @@ export const PRESET_META: PresetMeta[] = [
     label: 'Daily 6-Hour Study Plan',
     subtitle: '6.0 hrs daily · 30d → 15d → 7d mastery loop',
   },
-  {
-    key: 'wfh_3h',
-    label: 'Workday · 3.0h',
-    subtitle: 'Job delivery + 3.0h evening study',
-  },
 ];
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
-const MON_TO_SAT = [1, 2, 3, 4, 5, 6];
 
 export const SEED_HABITS: Habit[] = [
-  // Daily 6-Hour Study Plan (Default)
+  // Daily 6-Hour Study Plan (Single Active Focus)
   {
     id: 'plan6h_1_sql_unix_elt',
     title: '1. SQL + Unix + ELT',
@@ -100,80 +94,6 @@ export const SEED_HABITS: Habit[] = [
     unit: 'hrs',
     scheduleDays: EVERY_DAY,
     presetGroup: 'daily_6h',
-    sortOrder: 6,
-  },
-
-  // Workday 3.0h
-  {
-    id: 'preset_wfh_delivery',
-    title: 'Workday Delivery & Clean Handoff',
-    category: 'career',
-    kind: 'boolean',
-    target: 1,
-    step: 1,
-    unit: 'done',
-    scheduleDays: [1, 2, 3, 4, 5],
-    presetGroup: 'wfh_3h',
-    sortOrder: 1,
-  },
-  {
-    id: 'preset_wfh_deepwork',
-    title: 'Evening Deep Work & DSA',
-    category: 'code',
-    kind: 'numeric',
-    target: 3.0,
-    step: 0.5,
-    unit: 'hrs',
-    scheduleDays: MON_TO_SAT,
-    presetGroup: 'wfh_3h',
-    sortOrder: 2,
-  },
-  {
-    id: 'preset_wfh_mobility',
-    title: 'Mobility & Cardio Walk',
-    category: 'body',
-    kind: 'numeric',
-    target: 30,
-    step: 10,
-    unit: 'min',
-    scheduleDays: EVERY_DAY,
-    presetGroup: 'wfh_3h',
-    sortOrder: 3,
-  },
-  {
-    id: 'preset_wfh_ritual',
-    title: 'Morning Focus Ritual',
-    category: 'mind',
-    kind: 'boolean',
-    target: 1,
-    step: 1,
-    unit: 'done',
-    scheduleDays: EVERY_DAY,
-    presetGroup: 'wfh_3h',
-    sortOrder: 4,
-  },
-  {
-    id: 'preset_wfh_weight',
-    title: 'Body Weight',
-    category: 'body',
-    kind: 'metric',
-    target: 66.0,
-    step: 0.1,
-    unit: 'kg',
-    scheduleDays: EVERY_DAY,
-    presetGroup: 'wfh_3h',
-    sortOrder: 5,
-  },
-  {
-    id: 'preset_wfh_sleep',
-    title: 'Deep Sleep',
-    category: 'body',
-    kind: 'numeric',
-    target: 7.5,
-    step: 0.5,
-    unit: 'hrs',
-    scheduleDays: EVERY_DAY,
-    presetGroup: 'wfh_3h',
     sortOrder: 6,
   },
 ];

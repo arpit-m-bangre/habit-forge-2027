@@ -35,8 +35,8 @@ export async function ensureSeeded(
   initialPreset: PresetKey = 'daily_6h',
 ): Promise<void> {
   await targetDb.transaction('rw', targetDb.habits, targetDb.settings, async () => {
-    const seededV2 = await targetDb.settings.get('seeded_v2');
-    if (seededV2?.value === 'true') {
+    const seededV3 = await targetDb.settings.get('seeded_v3');
+    if (seededV3?.value === 'true') {
       return;
     }
 
@@ -45,20 +45,38 @@ export async function ensureSeeded(
     const existing = await targetDb.habits.toArray();
     for (const h of existing) {
       if (h.presetGroup !== 'custom' && !seedIds.has(h.id) && !h.archivedAt) {
-        await targetDb.habits.update(h.id, { archivedAt: nowIso });
+        await targetDb.habits.update(h.id, { archivedAt: nowIso, updatedAt: nowIso });
       }
     }
 
-    const initialHabits: Habit[] = SEED_HABITS.map((h) => ({
+    // Ensure all 6 Daily 6-Hour Study Plan habits exist without overwriting user-edited targets or logs
+    const existingIds = new Set(existing.map((h) => h.id));
+    const toAdd: Habit[] = SEED_HABITS.filter((h) => !existingIds.has(h.id)).map((h) => ({
       ...h,
       archivedAt: h.presetGroup === initialPreset ? undefined : nowIso,
+      updatedAt: nowIso,
     }));
 
-    await targetDb.habits.bulkPut(initialHabits);
+    if (toAdd.length > 0) {
+      await targetDb.habits.bulkPut(toAdd);
+    }
+
+    // Ensure Daily 6-Hour habits are active if user migrated from removed wfh_3h preset
+    const currentPreset = await targetDb.settings.get('active_preset');
+    if (currentPreset?.value === 'wfh_3h' || !currentPreset) {
+      for (const h of SEED_HABITS) {
+        const match = existing.find((e) => e.id === h.id);
+        if (match?.archivedAt) {
+          await targetDb.habits.update(h.id, { archivedAt: undefined, updatedAt: nowIso });
+        }
+      }
+    }
+
     await targetDb.settings.bulkPut([
-      { key: 'seeded_v1', value: 'true' },
-      { key: 'seeded_v2', value: 'true' },
-      { key: 'active_preset', value: initialPreset },
+      { key: 'seeded_v1', value: 'true', updatedAt: nowIso },
+      { key: 'seeded_v2', value: 'true', updatedAt: nowIso },
+      { key: 'seeded_v3', value: 'true', updatedAt: nowIso },
+      { key: 'active_preset', value: initialPreset, updatedAt: nowIso },
     ]);
   });
 }
