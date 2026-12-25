@@ -32,6 +32,7 @@ import {
   startTimer,
   type FocusTimerState,
 } from '../domain/timer.ts';
+import { useSync } from './SyncProvider.tsx';
 
 export type AppView = 'today' | 'analytics' | 'vault';
 export type ThemeMode = 'dark' | 'light';
@@ -143,6 +144,7 @@ function readStoredTimer(): FocusTimerState {
 }
 
 export function HabitProvider({ children }: { children: ReactNode }) {
+  const { scheduleSync, notifyHabitDeleted, notifyFreezeRemoved } = useSync();
   const [todayKey, setTodayKey] = useState<string>(() => toLocalDateKey());
   const [selectedDate, setSelectedDateState] = useState<string>(() =>
     readInitialDate(toLocalDateKey()),
@@ -292,13 +294,14 @@ export function HabitProvider({ children }: { children: ReactNode }) {
     async (habit: Habit, dateKey: string, nextValue: number) => {
       const prev = logsByDateAndHabit.get(`${dateKey}:${habit.id}`)?.value ?? 0;
       const saved = await upsertDailyLog(habit, dateKey, nextValue, db);
+      scheduleSync();
       if (saved.completed && nextValue > prev) {
         setRecentCheerMessage(`${habit.title} completed — crisp execution!`);
       } else if (nextValue > prev) {
         setRecentCheerMessage(`Logged ${nextValue} ${habit.unit} on ${habit.title}.`);
       }
     },
-    [logsByDateAndHabit],
+    [logsByDateAndHabit, scheduleSync],
   );
 
   const toggleBooleanHabit = useCallback(
@@ -306,32 +309,38 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       const existing = logsByDateAndHabit.get(`${dateKey}:${habit.id}`);
       const currentlyDone = Boolean(existing?.completed || (existing && existing.value >= habit.target));
       await upsertDailyLog(habit, dateKey, currentlyDone ? 0 : habit.target, db);
+      scheduleSync();
       if (!currentlyDone) {
         setRecentCheerMessage(`${habit.title} checked off cleanly!`);
       }
     },
-    [logsByDateAndHabit],
+    [logsByDateAndHabit, scheduleSync],
   );
 
   const selectPreset = useCallback(async (preset: PresetKey) => {
     await switchPresetMode(preset, db);
+    scheduleSync();
     setToast({ id: crypto.randomUUID(), message: 'Routine mode updated cleanly.' });
-  }, []);
+  }, [scheduleSync]);
 
   const toggleShield = useCallback(async (dateKey: string) => {
     const res = await toggleGraceShield(dateKey, 'Protected recovery day', db);
     if (res.error) {
       setToast({ id: crypto.randomUUID(), message: res.error });
     } else if (res.active) {
+      scheduleSync();
       setToast({ id: crypto.randomUUID(), message: `Grace Shield activated for ${dateKey}.` });
     } else {
+      notifyFreezeRemoved(dateKey);
+      scheduleSync();
       setToast({ id: crypto.randomUUID(), message: `Grace Shield removed for ${dateKey}.` });
     }
-  }, []);
+  }, [notifyFreezeRemoved, scheduleSync]);
 
   const saveHabitForm = useCallback(
     async (input: Omit<Habit, 'id' | 'sortOrder'> & { id?: string; sortOrder?: number }) => {
       await saveHabit(input, db);
+      scheduleSync();
       setIsFormOpen(false);
       setEditingHabit(null);
       setToast({
@@ -339,32 +348,36 @@ export function HabitProvider({ children }: { children: ReactNode }) {
         message: input.id ? 'Habit changes saved.' : 'New habit added to ledger.',
       });
     },
-    [],
+    [scheduleSync],
   );
 
   const archiveWithUndo = useCallback(async (habit: Habit) => {
     await archiveHabit(habit.id, db);
+    scheduleSync();
     setToast({
       id: crypto.randomUUID(),
       message: `Archived "${habit.title}".`,
       undoHabitId: habit.id,
     });
-  }, []);
+  }, [scheduleSync]);
 
   const undoArchive = useCallback(async (habitId: string) => {
     await restoreHabit(habitId, db);
+    scheduleSync();
     setToast(null);
-  }, []);
+  }, [scheduleSync]);
 
   const restoreArchived = useCallback(async (habitId: string) => {
     await restoreHabit(habitId, db);
+    scheduleSync();
     setToast({ id: crypto.randomUUID(), message: 'Habit restored to active ledger.' });
-  }, []);
+  }, [scheduleSync]);
 
   const deleteHabit = useCallback(async (habitId: string) => {
     await deleteHabitPermanently(habitId, db);
+    notifyHabitDeleted(habitId);
     setToast({ id: crypto.randomUUID(), message: 'Habit and its logs removed permanently.' });
-  }, []);
+  }, [notifyHabitDeleted]);
 
   const moveHabitOrder = useCallback(
     async (habitId: string, direction: 'up' | 'down') => {
@@ -379,8 +392,9 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       nextOrder[idx] = b;
       nextOrder[swapIdx] = a;
       await reorderHabits(nextOrder, db);
+      scheduleSync();
     },
-    [activeHabits],
+    [activeHabits, scheduleSync],
   );
 
   const startFocusHabit = useCallback((habit: Habit) => {
@@ -408,13 +422,14 @@ export function HabitProvider({ children }: { children: ReactNode }) {
     const currentVal = logsByDateAndHabit.get(`${selectedDate}:${habit.id}`)?.value ?? 0;
     const nextVal = stepDecimal(currentVal, appliedInc, 0, 999);
     await upsertDailyLog(habit, selectedDate, nextVal, db);
+    scheduleSync();
     setTimer(resetTimer());
     setRecentCheerMessage(`Banked +${appliedInc} ${habit.unit} into ${habit.title}!`);
     setToast({
       id: crypto.randomUUID(),
       message: `Logged +${appliedInc} ${habit.unit} to "${habit.title}".`,
     });
-  }, [timer, activeHabits, logsByDateAndHabit, selectedDate]);
+  }, [timer, activeHabits, logsByDateAndHabit, selectedDate, scheduleSync]);
 
   const value: HabitContextValue = useMemo(
     () => ({

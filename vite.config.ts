@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Habit Forge 2027',
         short_name: 'HabitForge',
         description: 'Offline-first precision daily execution and 365-day habit ledger.',
-        theme_color: '#0C0E0D',
-        background_color: '#0C0E0D',
+        theme_color: '#090D16',
+        background_color: '#090D16',
         display: 'standalone',
         start_url: './',
         icons: [

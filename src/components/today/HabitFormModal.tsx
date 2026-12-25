@@ -137,16 +137,16 @@ export function HabitFormModal() {
       aria-modal="true"
       aria-labelledby="habit-modal-title"
     >
-      <div className="w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xl">
+      <div className="studio-float w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="habit-modal-title" className="text-base font-semibold text-[var(--text-primary)]">
+          <h2 id="habit-modal-title" className="font-display text-lg font-semibold text-[var(--text-primary)]">
             {editingHabit ? 'Edit Habit' : 'New Habit'}
           </h2>
           <button
             type="button"
             onClick={closeFormModal}
             aria-label="Close habit dialog"
-            className="interactive-surface inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            className="interactive-surface inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -154,7 +154,7 @@ export function HabitFormModal() {
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div>
-            <label htmlFor="habit-title" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+            <label htmlFor="habit-title" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
               Habit Title
             </label>
             <input
@@ -165,12 +165,12 @@ export function HabitFormModal() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Read 20 pages…"
-              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
+              className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-base text-[var(--text-primary)]"
             />
           </div>
 
           <div>
-            <label htmlFor="habit-subtitle" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+            <label htmlFor="habit-subtitle" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
               Plan Note (Optional)
             </label>
             <input
@@ -181,20 +181,20 @@ export function HabitFormModal() {
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               placeholder="e.g. 30-day → 15-day → 7-day plan…"
-              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
+              className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-base text-[var(--text-primary)]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="habit-category" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+              <label htmlFor="habit-category" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
                 Category
               </label>
               <select
                 id="habit-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as HabitCategory)}
-                className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-sm text-[var(--text-primary)]"
+                className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-base text-[var(--text-primary)]"
               >
                 <option value="code">Code</option>
                 <option value="body">Body</option>
@@ -204,14 +204,14 @@ export function HabitFormModal() {
             </div>
 
             <div>
-              <label htmlFor="habit-kind" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+              <label htmlFor="habit-kind" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
                 Tracking Type
               </label>
               <select
                 id="habit-kind"
                 value={kind}
                 onChange={(e) => handleKindChange(e.target.value as HabitKind)}
-                className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-sm text-[var(--text-primary)]"
+                className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-base text-[var(--text-primary)]"
               >
                 <option value="boolean">Check-off</option>
                 <option value="numeric">Build-up Counter</option>
@@ -223,7 +223,7 @@ export function HabitFormModal() {
           {kind !== 'boolean' ? (
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label htmlFor="habit-target" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                <label htmlFor="habit-target" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
                   Target
                 </label>
                 <input
@@ -233,11 +233,11 @@ export function HabitFormModal() {
                   step="any"
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
-                  className="tabular h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-sm"
+                  className="tabular h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-base"
                 />
               </div>
               <div>
-                <label htmlFor="habit-step" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                <label htmlFor="habit-step" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
                   Step
                 </label>
                 <input
@@ -247,11 +247,11 @@ export function HabitFormModal() {
                   step="any"
                   value={step}
                   onChange={(e) => setStep(e.target.value)}
-                  className="tabular h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-sm"
+                  className="tabular h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-base"
                 />
               </div>
               <div>
-                <label htmlFor="habit-unit" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                <label htmlFor="habit-unit" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
                   Unit
                 </label>
                 <input
@@ -260,17 +260,17 @@ export function HabitFormModal() {
                   autoComplete="off"
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
-                  className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-sm"
+                  className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-base"
                 />
               </div>
             </div>
           ) : null}
 
           <div>
-            <span className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+            <span className="mb-2 block text-sm font-semibold text-[var(--text-secondary)]">
               Scheduled Days
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {DAY_LABELS.map(({ day, label }) => {
                 const selected = scheduleDays.includes(day);
                 return (
@@ -279,7 +279,7 @@ export function HabitFormModal() {
                     type="button"
                     onClick={() => toggleDay(day)}
                     aria-pressed={selected}
-                    className={`interactive-surface flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border text-xs font-semibold ${
+                    className={`interactive-surface flex h-[42px] w-[42px] items-center justify-center rounded-[var(--radius-sm)] border text-sm font-semibold ${
                       selected
                         ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]'
@@ -293,22 +293,22 @@ export function HabitFormModal() {
           </div>
 
           {error ? (
-            <p role="alert" className="rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-3 py-2 text-xs font-medium text-[var(--danger-primary)]">
+            <p role="alert" className="rounded-[var(--radius-sm)] bg-[var(--danger-soft)] px-3 py-2 text-sm font-medium text-[var(--danger-primary)]">
               {error}
             </p>
           ) : null}
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={closeFormModal}
-              className="interactive-surface min-h-[40px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+              className="interactive-surface min-h-[42px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="interactive-surface min-h-[40px] rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
+              className="interactive-surface min-h-[42px] rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
             >
               {editingHabit ? 'Save Changes' : 'Create Habit'}
             </button>

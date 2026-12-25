@@ -43,31 +43,34 @@ export function TodayView() {
 
   return (
     <div className="space-y-5">
-      <DateRibbon />
       <ScoreBanner />
-      <PresetSwitcher />
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px]">
-        <div className="order-1 lg:order-2 lg:sticky lg:top-20">
+      <div className="space-y-3">
+        <DateRibbon />
+        <PresetSwitcher />
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="order-1 lg:order-2 lg:sticky lg:top-24">
           <StudyBuddyPod />
         </div>
 
-        <div className="order-2 lg:order-1 space-y-3">
+        <div className="order-2 lg:order-1 space-y-3.5">
           {scheduledToday.length === 0 ? (
-            <div className="atelier-card rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center">
-              <p className="text-sm text-[var(--text-secondary)]">
+            <div className="studio-panel rounded-[var(--radius-lg)] border p-6 text-center">
+              <p className="text-base text-[var(--text-secondary)]">
                 No habits scheduled for this day.
               </p>
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="interactive-surface mt-3 inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-on-accent)]"
+                className="interactive-surface mt-4 inline-flex min-h-[42px] items-center rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
               >
                 Add Habit
               </button>
             </div>
           ) : (
-            <section aria-label="Scheduled habits" className="space-y-3">
+            <section aria-label="Scheduled habits" className="space-y-3.5">
               {scheduledToday.map((habit) => {
                 const log = logsByDateAndHabit.get(`${selectedDate}:${habit.id}`);
                 const habitLogsByDate = logsGroupedByHabit.get(habit.id) ?? new Map<string, DailyLog>();
@@ -140,14 +143,14 @@ export function TodayView() {
 
           {offDayHabits.length > 0 ? (
             <section aria-label="Off-day habits" className="pt-2">
-              <h3 className="mb-2 text-xs font-medium text-[var(--text-muted)]">
+              <h3 className="mb-2 text-sm font-semibold text-[var(--text-muted)]">
                 Rest / Off-Schedule Today ({offDayHabits.length})
               </h3>
               <div className="flex flex-wrap gap-2">
                 {offDayHabits.map((h) => (
                   <span
                     key={h.id}
-                    className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-secondary)]"
+                    className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-secondary)]"
                   >
                     {h.title}
                   </span>

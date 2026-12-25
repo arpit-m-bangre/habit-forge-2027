@@ -85,7 +85,7 @@ export function StudyBuddyPod() {
   }, [gazeTarget, pointer]);
 
   const progressPct = targetHours > 0 ? Math.min(1, loggedHours / targetHours) : 0;
-  const ringCircumference = 2 * Math.PI * 18;
+  const ringCircumference = 2 * Math.PI * 19;
   const ringOffset = ringCircumference * (1 - progressPct);
 
   const handleBuddyClick = () => {
@@ -108,58 +108,58 @@ export function StudyBuddyPod() {
   return (
     <aside
       aria-label="Kavi study companion and focus timer"
-      className="atelier-card rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+      className="studio-panel rounded-[var(--radius-lg)] border p-4 sm:p-5"
     >
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="mb-3.5 flex items-center justify-between gap-2">
         <span
-          className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] font-semibold ${renderMoodBadge(buddy.mood)}`}
+          className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-1 text-[0.8125rem] font-semibold ${renderMoodBadge(buddy.mood)}`}
         >
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{buddy.headline}</span>
         </span>
 
         {/* Compact circular 6.0h progress ring */}
-        <div className="flex items-center gap-2" title={`${loggedHours.toFixed(1)} of ${targetHours.toFixed(1)} hrs`}>
-          <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+        <div className="flex items-center gap-2.5" title={`${loggedHours.toFixed(1)} of ${targetHours.toFixed(1)} hrs`}>
+          <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
             <circle
-              cx="22"
-              cy="22"
-              r="18"
+              cx="23"
+              cy="23"
+              r="19"
               fill="none"
               stroke="var(--bg-subtle)"
               strokeWidth="4"
             />
             <circle
-              cx="22"
-              cy="22"
-              r="18"
+              cx="23"
+              cy="23"
+              r="19"
               fill="none"
               stroke="var(--accent-primary)"
               strokeWidth="4"
               strokeLinecap="round"
               strokeDasharray={ringCircumference}
               strokeDashoffset={ringOffset}
-              transform="rotate(-90 22 22)"
+              transform="rotate(-90 23 23)"
             />
           </svg>
           <div className="text-right">
-            <div className="tabular text-xs font-bold text-[var(--text-primary)]">
+            <div className="tabular text-sm font-bold text-[var(--text-primary)]">
               {loggedHours.toFixed(1)}h
             </div>
-            <div className="tabular text-[11px] text-[var(--text-muted)]">
+            <div className="tabular text-[0.8125rem] text-[var(--text-muted)]">
               / {targetHours.toFixed(1)}h
             </div>
           </div>
         </div>
       </div>
 
-      {/* Interactive SVG Character: "Kavi" */}
-      <div className="flex flex-col items-center">
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:items-stretch lg:grid-cols-1">
+        {/* Interactive SVG Character: "Kavi" */}
         <button
           type="button"
           onClick={handleBuddyClick}
           aria-label="Kavi study buddy — click for a study tip"
-          className="group relative flex w-full items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-3 hover:border-[var(--border-strong)]"
+          className="interactive-surface group relative flex w-full items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-3 hover:border-[var(--border-strong)]"
         >
           <svg
             ref={svgRef}
@@ -178,7 +178,7 @@ export function StudyBuddyPod() {
               />
             ) : null}
 
-            {/* Warm Desk Lamp on Left */}
+            {/* Desk Lamp on Left */}
             <path
               d="M32 132 L32 62 Q32 48 48 48 L56 48"
               fill="none"
@@ -263,7 +263,7 @@ export function StudyBuddyPod() {
               ) : null}
             </g>
 
-            {/* Wooden Study Desk & Mini Laptop */}
+            {/* Studio Desk & Mini Laptop */}
             <rect x="24" y="130" width="172" height="8" rx="4" fill="var(--buddy-desk)" />
             <polygon points="88,130 132,130 126,108 94,108" fill="var(--border-strong)" />
             <rect
@@ -277,71 +277,73 @@ export function StudyBuddyPod() {
           </svg>
         </button>
 
-        {/* Speech Bubble */}
-        <div className="mt-3 w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-          <p className="text-xs leading-relaxed text-[var(--text-primary)]">{buddy.speech}</p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Tap Kavi anytime for a study cue.
-          </p>
-        </div>
-      </div>
-
-      {/* Live Focus Timer Dock */}
-      <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-[var(--text-secondary)]">
-            {activeTimerHabit ? activeTimerHabit.title : 'Focus Timer'}
-          </span>
-          <span className="tabular text-lg font-bold text-[var(--text-primary)]">
-            {formatTimerClock(elapsedSec)}
-          </span>
-        </div>
-
-        {activeTimerHabit ? (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            {timer.running ? (
-              <button
-                type="button"
-                onClick={actions.pauseFocusTimer}
-                className="interactive-surface inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-              >
-                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Pause</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => actions.startFocusHabit(activeTimerHabit)}
-                className="interactive-surface inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--focus-spark)] px-2.5 text-xs font-semibold text-[var(--text-on-accent)]"
-              >
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Resume</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void actions.commitFocusTimerToHabit()}
-              className="interactive-surface inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-2.5 text-xs font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
-            >
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Log Time</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={actions.resetFocusTimer}
-              aria-label="Reset focus timer"
-              className="interactive-surface inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+        <div className="flex flex-col justify-between gap-3.5">
+          {/* Speech Bubble */}
+          <div className="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+            <p className="text-base leading-relaxed text-[var(--text-primary)]">{buddy.speech}</p>
+            <p className="mt-1.5 text-[0.8125rem] text-[var(--text-muted)]">
+              Tap Kavi anytime for a study cue.
+            </p>
           </div>
-        ) : (
-          <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
-            Hit Focus on any study block to start a live session.
-          </p>
-        )}
+
+          {/* Live Focus Timer Dock */}
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-sm font-semibold text-[var(--text-secondary)]">
+                {activeTimerHabit ? activeTimerHabit.title : 'Focus Timer'}
+              </span>
+              <span className="tabular text-2xl font-bold text-[var(--text-primary)]">
+                {formatTimerClock(elapsedSec)}
+              </span>
+            </div>
+
+            {activeTimerHabit ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {timer.running ? (
+                  <button
+                    type="button"
+                    onClick={actions.pauseFocusTimer}
+                    className="interactive-surface inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                  >
+                    <Pause className="h-4 w-4" aria-hidden="true" />
+                    <span>Pause</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => actions.startFocusHabit(activeTimerHabit)}
+                    className="interactive-surface inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--focus-spark)] px-3 text-sm font-semibold text-[var(--text-on-accent)]"
+                  >
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                    <span>Resume</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void actions.commitFocusTimerToHabit()}
+                  className="interactive-surface inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-3 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
+                >
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>Log Time</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={actions.resetFocusTimer}
+                  aria-label="Reset focus timer"
+                  className="interactive-surface inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              <p className="mt-1.5 text-[0.8125rem] text-[var(--text-muted)]">
+                Hit Focus on any study block to start a live session.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </aside>
   );

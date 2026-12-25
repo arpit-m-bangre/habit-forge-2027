@@ -46,16 +46,18 @@ export function WeekdayBars({
   return (
     <section
       aria-label="Weekday consistency"
-      className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5"
+      className="studio-panel rounded-[var(--radius-lg)] border p-5"
     >
-      <h2 className="mb-3 text-base font-semibold text-[var(--text-primary)]">Weekday Consistency</h2>
-      <div className="space-y-2.5">
+      <h2 className="font-display mb-3.5 text-lg font-semibold text-[var(--text-primary)]">
+        Weekday Consistency
+      </h2>
+      <div className="space-y-3">
         {WEEKDAYS.map(({ dow, label }) => {
           const stat = totals.get(dow) ?? { done: 0, scheduled: 0 };
           const pct = stat.scheduled > 0 ? Math.round((stat.done / stat.scheduled) * 100) : 0;
           return (
-            <div key={dow} className="grid grid-cols-[44px_1fr_48px] items-center gap-3 text-xs">
-              <span className="font-medium text-[var(--text-secondary)]">{label}</span>
+            <div key={dow} className="grid grid-cols-[48px_1fr_52px] items-center gap-3 text-sm">
+              <span className="font-semibold text-[var(--text-secondary)]">{label}</span>
               <div className="h-2.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]" aria-hidden="true">
                 <div
                   className="progress-fill h-full w-full rounded-full bg-[var(--accent-primary)]"

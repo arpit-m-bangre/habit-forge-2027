@@ -75,16 +75,16 @@ export async function switchPresetMode(
     for (const habit of allHabits) {
       if (habit.presetGroup === 'custom') continue;
       if (habit.presetGroup === presetKey && habit.archivedAt) {
-        updates.push({ ...habit, archivedAt: undefined });
+        updates.push({ ...habit, archivedAt: undefined, updatedAt: nowIso });
       } else if (habit.presetGroup !== presetKey && !habit.archivedAt) {
-        updates.push({ ...habit, archivedAt: nowIso });
+        updates.push({ ...habit, archivedAt: nowIso, updatedAt: nowIso });
       }
     }
 
     if (updates.length > 0) {
       await targetDb.habits.bulkPut(updates);
     }
-    await targetDb.settings.put({ key: 'active_preset', value: presetKey });
+    await targetDb.settings.put({ key: 'active_preset', value: presetKey, updatedAt: nowIso });
   });
 }
 
@@ -140,7 +140,7 @@ export async function toggleGraceShield(
       };
     }
 
-    await targetDb.freezes.put({ dateKey, reason });
+    await targetDb.freezes.put({ dateKey, reason, updatedAt: new Date().toISOString() });
     return { active: true };
   });
 }
@@ -159,17 +159,19 @@ export async function saveHabit(
     ...habitInput,
     id,
     sortOrder,
+    updatedAt: new Date().toISOString(),
   };
   await targetDb.habits.put(habit);
   return habit;
 }
 
 export async function archiveHabit(habitId: string, targetDb: HabitForgeDB = db): Promise<void> {
-  await targetDb.habits.update(habitId, { archivedAt: new Date().toISOString() });
+  const nowIso = new Date().toISOString();
+  await targetDb.habits.update(habitId, { archivedAt: nowIso, updatedAt: nowIso });
 }
 
 export async function restoreHabit(habitId: string, targetDb: HabitForgeDB = db): Promise<void> {
-  await targetDb.habits.update(habitId, { archivedAt: undefined });
+  await targetDb.habits.update(habitId, { archivedAt: undefined, updatedAt: new Date().toISOString() });
 }
 
 export async function deleteHabitPermanently(habitId: string, targetDb: HabitForgeDB = db): Promise<void> {
@@ -180,11 +182,12 @@ export async function deleteHabitPermanently(habitId: string, targetDb: HabitFor
 }
 
 export async function reorderHabits(orderedIds: string[], targetDb: HabitForgeDB = db): Promise<void> {
+  const nowIso = new Date().toISOString();
   await targetDb.transaction('rw', targetDb.habits, async () => {
     for (let i = 0; i < orderedIds.length; i++) {
       const id = orderedIds[i];
       if (id) {
-        await targetDb.habits.update(id, { sortOrder: i + 1 });
+        await targetDb.habits.update(id, { sortOrder: i + 1, updatedAt: nowIso });
       }
     }
   });

@@ -18,6 +18,7 @@ export interface Habit {
   presetGroup: PresetGroup;
   sortOrder: number;
   archivedAt?: string;
+  updatedAt?: string;
 }
 
 export interface DailyLog {
@@ -33,11 +34,13 @@ export interface DailyLog {
 export interface StreakFreeze {
   dateKey: string;
   reason?: string;
+  updatedAt?: string;
 }
 
 export interface AppSettings {
   key: string;
   value: string;
+  updatedAt?: string;
 }
 
 export const HabitSchema = z.object({

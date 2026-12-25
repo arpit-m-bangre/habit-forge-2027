@@ -5,6 +5,7 @@ import { HabitFormModal } from './components/today/HabitFormModal.tsx';
 import { TodayView } from './components/today/TodayView.tsx';
 import { VaultView } from './components/vault/VaultView.tsx';
 import { HabitProvider, useHabits } from './context/HabitProvider.tsx';
+import { SyncProvider } from './context/SyncProvider.tsx';
 
 function AppShell() {
   const { ready, activeView } = useHabits();
@@ -22,7 +23,7 @@ function AppShell() {
 
       <main id="main-content" className="safe-shell mx-auto max-w-5xl pt-5">
         {!ready ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--text-secondary)]">
+          <div className="studio-panel rounded-[var(--radius-lg)] border p-6 text-base text-[var(--text-secondary)]">
             Loading local ledger…
           </div>
         ) : activeView === 'today' ? (
@@ -42,9 +43,11 @@ function AppShell() {
 
 export function App() {
   return (
-    <HabitProvider>
-      <AppShell />
-    </HabitProvider>
+    <SyncProvider>
+      <HabitProvider>
+        <AppShell />
+      </HabitProvider>
+    </SyncProvider>
   );
 }
 

@@ -6,6 +6,7 @@ import { db } from '../src/db/database.ts';
 
 describe('Habit Forge 2027 UI Integration', () => {
   beforeEach(async () => {
+    localStorage.clear();
     await db.transaction('rw', db.habits, db.dailyLogs, db.freezes, db.settings, async () => {
       await db.habits.clear();
       await db.dailyLogs.clear();
@@ -107,5 +108,24 @@ describe('Habit Forge 2027 UI Integration', () => {
       el.getAttribute('aria-label')?.includes('completed'),
     );
     expect(pressedDays).toHaveLength(1);
+  }, 15000);
+
+  it('toggles light/dark theme and closes New Habit dialog on Escape', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
+
+    const toLightBtn = screen.getByRole('button', { name: 'Switch to light theme' });
+    await user.click(toLightBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(screen.getByRole('button', { name: 'Switch to dark theme' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'New Habit' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });
