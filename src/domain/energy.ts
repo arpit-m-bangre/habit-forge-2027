@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getMonthPrefix, toLocalDateKey } from './date.ts';
+import { addDays, getMonthPrefix, toLocalDateKey } from './date.ts';
 
 export const ENERGY_SETTING_KEY = 'energy_tracker_v1';
 
@@ -21,6 +21,8 @@ export interface EnergyEvent {
   note?: string;
 }
 
+export type DailyEnergyMood = 'calm' | 'steady' | 'tense';
+
 export interface EnergyTrackerState {
   streakStartIso: string | null;
   bestStreakSec: number;
@@ -28,6 +30,7 @@ export interface EnergyTrackerState {
   privacyLockEnabled: boolean;
   pinHash?: string;
   dailyPledgeDates: string[];
+  dailyStates?: Record<string, DailyEnergyMood>;
 }
 
 export const TRIGGER_OPTIONS: { key: EnergyTrigger; label: string }[] = [
@@ -138,6 +141,7 @@ const EnergyStateSchema = z.object({
   privacyLockEnabled: z.boolean(),
   pinHash: z.string().optional(),
   dailyPledgeDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
+  dailyStates: z.record(z.string(), z.enum(['calm', 'steady', 'tense'])).optional(),
 });
 
 export function createDefaultEnergyState(): EnergyTrackerState {
@@ -338,4 +342,253 @@ export async function hashPin(pin: string): Promise<string> {
     h = Math.imul(h, 16777619);
   }
   return `fb_${(h >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+export interface NextMilestoneInfo {
+  targetDays: number;
+  title: string;
+  progressPct: number;
+  remainingSec: number;
+  allReached: boolean;
+}
+
+export function getNextMilestoneProgress(liveSec: number): NextMilestoneInfo {
+  const safe = Math.max(0, liveSec);
+  for (const m of ENERGY_MILESTONES) {
+    const targetSec = m.days * 86_400;
+    if (safe < targetSec) {
+      return {
+        targetDays: m.days,
+        title: m.title,
+        progressPct: Math.min(100, Math.round((safe / targetSec) * 100)),
+        remainingSec: targetSec - safe,
+        allReached: false,
+      };
+    }
+  }
+  return {
+    targetDays: 90,
+    title: 'Day 90+',
+    progressPct: 100,
+    remainingSec: 0,
+    allReached: true,
+  };
+}
+
+export type HeatmapDayLevel = 'untracked' | 'clean' | 'strong' | 'reset';
+
+export interface Heatmap30DayCell {
+  dateKey: string;
+  shortLabel: string;
+  level: HeatmapDayLevel;
+  resets: number;
+  urgesWon: number;
+  pledged: boolean;
+  mood?: DailyEnergyMood;
+}
+
+export function build30DayHeatmap(
+  state: EnergyTrackerState,
+  todayKey = toLocalDateKey(),
+): { cells: Heatmap30DayCell[]; cleanDays: number; trackedDays: number } {
+  const pledgeSet = new Set(state.dailyPledgeDates);
+  const startDateKey = state.streakStartIso
+    ? (() => {
+        const dt = new Date(state.streakStartIso);
+        return Number.isNaN(dt.getTime()) ? null : toLocalDateKey(dt);
+      })()
+    : null;
+
+  const resetsByDate = new Map<string, number>();
+  const urgesByDate = new Map<string, number>();
+  for (const ev of state.events) {
+    const dt = new Date(ev.timestampIso);
+    if (Number.isNaN(dt.getTime())) continue;
+    const dk = toLocalDateKey(dt);
+    if (ev.kind === 'reset') {
+      resetsByDate.set(dk, (resetsByDate.get(dk) ?? 0) + 1);
+    } else {
+      urgesByDate.set(dk, (urgesByDate.get(dk) ?? 0) + 1);
+    }
+  }
+
+  let earliestEventDate: string | null = null;
+  for (const dk of [...resetsByDate.keys(), ...urgesByDate.keys(), ...pledgeSet]) {
+    if (!earliestEventDate || dk < earliestEventDate) earliestEventDate = dk;
+  }
+  const activeStart =
+    startDateKey && earliestEventDate
+      ? startDateKey < earliestEventDate
+        ? startDateKey
+        : earliestEventDate
+      : startDateKey ?? earliestEventDate;
+
+  const cells: Heatmap30DayCell[] = [];
+  let cleanDays = 0;
+  let trackedDays = 0;
+
+  for (let offset = 29; offset >= 0; offset--) {
+    const dateKey = addDays(todayKey, -offset);
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const labelDate = new Date(y ?? 2026, (m ?? 1) - 1, d ?? 1);
+    const shortLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(
+      labelDate,
+    );
+
+    const resets = resetsByDate.get(dateKey) ?? 0;
+    const urgesWon = urgesByDate.get(dateKey) ?? 0;
+    const pledged = pledgeSet.has(dateKey);
+    const mood = state.dailyStates?.[dateKey];
+
+    const isTracked =
+      resets > 0 ||
+      urgesWon > 0 ||
+      pledged ||
+      Boolean(mood) ||
+      Boolean(activeStart && dateKey >= activeStart && dateKey <= todayKey);
+
+    let level: HeatmapDayLevel = 'untracked';
+    if (resets > 0) {
+      level = 'reset';
+    } else if (isTracked) {
+      level = pledged || urgesWon > 0 ? 'strong' : 'clean';
+      cleanDays += 1;
+    }
+    if (isTracked) trackedDays += 1;
+
+    cells.push({
+      dateKey,
+      shortLabel,
+      level,
+      resets,
+      urgesWon,
+      pledged,
+      mood,
+    });
+  }
+
+  return { cells, cleanDays, trackedDays };
+}
+
+export interface HourlyRadarBucket {
+  hour: number;
+  label: string;
+  resets: number;
+  urgesWon: number;
+}
+
+export function formatHourAmPm(hour24: number): string {
+  const h = ((hour24 % 24) + 24) % 24;
+  if (h === 0) return '12 AM';
+  if (h < 12) return `${h} AM`;
+  if (h === 12) return '12 PM';
+  return `${h - 12} PM`;
+}
+
+export function build24HourRadar(
+  events: EnergyEvent[],
+): { buckets: HourlyRadarBucket[]; peakResetHour: number | null; peakResetCount: number } {
+  const buckets: HourlyRadarBucket[] = Array.from({ length: 24 }, (_, hour) => ({
+    hour,
+    label: formatHourAmPm(hour),
+    resets: 0,
+    urgesWon: 0,
+  }));
+
+  for (const ev of events) {
+    const dt = new Date(ev.timestampIso);
+    if (Number.isNaN(dt.getTime())) continue;
+    const bucket = buckets[dt.getHours()];
+    if (!bucket) continue;
+    if (ev.kind === 'reset') {
+      bucket.resets += 1;
+    } else {
+      bucket.urgesWon += 1;
+    }
+  }
+
+  let peakResetHour: number | null = null;
+  let peakResetCount = 0;
+  for (const b of buckets) {
+    if (b.resets > peakResetCount) {
+      peakResetCount = b.resets;
+      peakResetHour = b.hour;
+    }
+  }
+
+  return { buckets, peakResetHour, peakResetCount };
+}
+
+export interface Trend14DayPoint {
+  dateKey: string;
+  shortLabel: string;
+  resets: number;
+  urgesWon: number;
+  pledged: boolean;
+}
+
+export function build14DayTrend(
+  state: EnergyTrackerState,
+  todayKey = toLocalDateKey(),
+): Trend14DayPoint[] {
+  const pledgeSet = new Set(state.dailyPledgeDates);
+  const resetsByDate = new Map<string, number>();
+  const urgesByDate = new Map<string, number>();
+
+  for (const ev of state.events) {
+    const dt = new Date(ev.timestampIso);
+    if (Number.isNaN(dt.getTime())) continue;
+    const dk = toLocalDateKey(dt);
+    if (ev.kind === 'reset') {
+      resetsByDate.set(dk, (resetsByDate.get(dk) ?? 0) + 1);
+    } else {
+      urgesByDate.set(dk, (urgesByDate.get(dk) ?? 0) + 1);
+    }
+  }
+
+  const points: Trend14DayPoint[] = [];
+  for (let offset = 13; offset >= 0; offset--) {
+    const dateKey = addDays(todayKey, -offset);
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const labelDate = new Date(y ?? 2026, (m ?? 1) - 1, d ?? 1);
+    const shortLabel = String(labelDate.getDate());
+    points.push({
+      dateKey,
+      shortLabel,
+      resets: resetsByDate.get(dateKey) ?? 0,
+      urgesWon: urgesByDate.get(dateKey) ?? 0,
+      pledged: pledgeSet.has(dateKey),
+    });
+  }
+  return points;
+}
+
+export interface ResetGapStats {
+  avgGapSec: number | null;
+  longestGapSec: number | null;
+}
+
+export function computeResetGapStats(events: EnergyEvent[]): ResetGapStats {
+  const resetTimes = events
+    .filter((ev) => ev.kind === 'reset')
+    .map((ev) => Date.parse(ev.timestampIso))
+    .filter((ms) => !Number.isNaN(ms))
+    .sort((a, b) => a - b);
+
+  if (resetTimes.length < 2) {
+    return { avgGapSec: null, longestGapSec: null };
+  }
+
+  let totalGapSec = 0;
+  let longestGapSec = 0;
+  for (let i = 1; i < resetTimes.length; i++) {
+    const gapSec = Math.max(0, Math.floor((resetTimes[i]! - resetTimes[i - 1]!) / 1000));
+    totalGapSec += gapSec;
+    if (gapSec > longestGapSec) longestGapSec = gapSec;
+  }
+
+  return {
+    avgGapSec: Math.floor(totalGapSec / (resetTimes.length - 1)),
+    longestGapSec,
+  };
 }

@@ -22,21 +22,33 @@ import {
 } from 'lucide-react';
 import { useHabits } from '../../context/HabitProvider.tsx';
 import {
+  build14DayTrend,
+  build24HourRadar,
+  build30DayHeatmap,
   computeEnergyStats,
   computeLiveStreakSeconds,
+  computeResetGapStats,
   ENERGY_GUIDE_SECTIONS,
   ENERGY_MILESTONES,
   formatCompactDuration,
   formatDateTimeAmPm,
   formatDurationParts,
   getBestStreakSeconds,
+  getNextMilestoneProgress,
   hashPin,
   RESCUE_CHECKLIST,
   toLocalDateTimeInputValue,
   TRIGGER_OPTIONS,
+  type DailyEnergyMood,
   type EnergyEvent,
   type EnergyTrigger,
 } from '../../domain/energy.ts';
+import {
+  CleanHeatmap30d,
+  HourlyRiskRadar,
+  MilestoneRing,
+  TrendChart14d,
+} from './EnergyVisuals.tsx';
 
 const RESCUE_TOTAL_SEC = 90;
 const INHALE_SEC = 4;
@@ -74,8 +86,9 @@ export function EnergyView() {
   const [rescueElapsed, setRescueElapsed] = useState(0);
   const [rescueChecked, setRescueChecked] = useState<Record<number, boolean>>({});
 
-  // Guide Accordion
+  // Guide Accordion & History Filter
   const [openGuideId, setOpenGuideId] = useState<string>('playbook');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'urge_surfed' | 'reset'>('all');
 
   // Lock state sync when privacyLockEnabled toggles off/on
   useEffect(() => {
@@ -151,6 +164,14 @@ export function EnergyView() {
     () => computeEnergyStats(energyState.events, todayKey, nowMs),
     [energyState.events, todayKey, nowMs],
   );
+  const nextMilestone = useMemo(() => getNextMilestoneProgress(liveSec), [liveSec]);
+  const heatmap30 = useMemo(
+    () => build30DayHeatmap(energyState, todayKey),
+    [energyState, todayKey],
+  );
+  const radar24 = useMemo(() => build24HourRadar(energyState.events), [energyState.events]);
+  const trend14 = useMemo(() => build14DayTrend(energyState, todayKey), [energyState, todayKey]);
+  const gapStats = useMemo(() => computeResetGapStats(energyState.events), [energyState.events]);
 
   const maxWindowCount = Math.max(1, ...stats.windows.map((w) => w.count));
   const maxTriggerCount = Math.max(1, ...stats.topTriggers.map((t) => t.count));
@@ -162,6 +183,14 @@ export function EnergyView() {
       ),
     [energyState.events],
   );
+  const filteredEvents = useMemo(
+    () =>
+      historyFilter === 'all'
+        ? recentEvents
+        : recentEvents.filter((ev) => ev.kind === historyFilter),
+    [recentEvents, historyFilter],
+  );
+  const todayMood = energyState.dailyStates?.[todayKey];
 
   const triggerLabel = (key?: EnergyTrigger) =>
     TRIGGER_OPTIONS.find((t) => t.key === key)?.label ?? null;
@@ -209,6 +238,19 @@ export function EnergyView() {
     await actions.saveEnergyState({
       ...energyState,
       dailyPledgeDates: nextDates,
+    });
+  };
+
+  const handleSetDailyMood = async (mood: DailyEnergyMood) => {
+    const nextStates: Record<string, DailyEnergyMood> = { ...(energyState.dailyStates ?? {}) };
+    if (nextStates[todayKey] === mood) {
+      delete nextStates[todayKey];
+    } else {
+      nextStates[todayKey] = mood;
+    }
+    await actions.saveEnergyState({
+      ...energyState,
+      dailyStates: nextStates,
     });
   };
 
@@ -295,12 +337,12 @@ export function EnergyView() {
   const rescueRemaining = Math.max(0, RESCUE_TOTAL_SEC - rescueElapsed);
   const cyclePos = rescueElapsed % CYCLE_SEC;
   const isInhale = cyclePos < INHALE_SEC;
-  const breathPhaseLabel =
+  const breathScale =
     rescueElapsed >= RESCUE_TOTAL_SEC
-      ? 'Complete — Well done'
+      ? 1
       : isInhale
-        ? `Gentle Inhale (${INHALE_SEC - cyclePos}s)`
-        : `Slow Exhale (${CYCLE_SEC - cyclePos}s)`;
+        ? 0.72 + (cyclePos / INHALE_SEC) * 0.28
+        : 1 - ((cyclePos - INHALE_SEC) / (CYCLE_SEC - INHALE_SEC)) * 0.28;
 
   // Privacy Lock Gate
   if (energyState.privacyLockEnabled && !unlocked) {
@@ -426,26 +468,30 @@ export function EnergyView() {
           </div>
         </div>
 
-        {/* Live Clean Streak Clock */}
-        <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-3">
-          {[
-            { value: parts.days, label: 'Days' },
-            { value: String(parts.hours).padStart(2, '0'), label: 'Hours' },
-            { value: String(parts.minutes).padStart(2, '0'), label: 'Min' },
-            { value: String(parts.seconds).padStart(2, '0'), label: 'Sec' },
-          ].map((cell) => (
-            <div
-              key={cell.label}
-              className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 px-2 py-3 sm:py-4 text-center"
-            >
-              <div className="font-mono tabular text-2xl sm:text-4xl font-bold text-[var(--text-primary)]">
-                {cell.value}
+        {/* Live Clean Streak Clock + Next-Milestone Ring */}
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+            {[
+              { value: parts.days, label: 'Days' },
+              { value: String(parts.hours).padStart(2, '0'), label: 'Hours' },
+              { value: String(parts.minutes).padStart(2, '0'), label: 'Min' },
+              { value: String(parts.seconds).padStart(2, '0'), label: 'Sec' },
+            ].map((cell) => (
+              <div
+                key={cell.label}
+                className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 px-2 py-3 sm:py-4 text-center"
+              >
+                <div className="font-mono tabular text-2xl sm:text-4xl font-bold text-[var(--text-primary)]">
+                  {cell.value}
+                </div>
+                <div className="mt-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                  {cell.label}
+                </div>
               </div>
-              <div className="mt-0.5 text-xs font-semibold text-[var(--text-muted)]">
-                {cell.label}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          <MilestoneRing info={nextMilestone} />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--text-secondary)]">
@@ -540,6 +586,35 @@ export function EnergyView() {
             <span>Log Reset</span>
           </button>
         </div>
+
+        {/* 1-Tap Daily State Check */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)]/70 pt-3.5">
+          <span className="text-xs font-semibold text-[var(--text-muted)]">Today state:</span>
+          {([
+            { key: 'calm', label: 'Calm' },
+            { key: 'steady', label: 'Steady' },
+            { key: 'tense', label: 'Tense' },
+          ] as { key: DailyEnergyMood; label: string }[]).map((opt) => {
+            const active = todayMood === opt.key;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => void handleSetDailyMood(opt.key)}
+                aria-pressed={active}
+                className={`interactive-surface min-h-[34px] rounded-full border px-3 text-xs font-semibold ${
+                  active
+                    ? opt.key === 'tense'
+                      ? 'border-[var(--focus-spark)] bg-[var(--focus-spark-soft)] text-[var(--focus-spark)]'
+                      : 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* Inline 90s Urge Rescue Card (Zero Breath Holds) */}
@@ -571,11 +646,27 @@ export function EnergyView() {
           </div>
 
           <div className="mt-4 flex flex-col items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 p-5 text-center">
-            <div className="font-mono tabular text-4xl font-bold text-[var(--focus-spark)]">
-              {rescueRemaining}s
+            <div className="relative flex h-32 w-32 items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full border-2 border-[var(--accent-primary)]/50 bg-[var(--accent-soft)]/50 transition-transform duration-700 ease-in-out"
+                style={{ transform: `scale(${breathScale})` }}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-4 rounded-full border border-[var(--focus-spark)]/60 bg-[var(--focus-spark-soft)]/50 transition-transform duration-700 ease-in-out"
+                style={{ transform: `scale(${breathScale})` }}
+              />
+              <span className="font-mono tabular relative z-10 text-3xl font-bold text-[var(--text-primary)]">
+                {rescueRemaining}s
+              </span>
             </div>
             <div className="font-display text-base font-semibold text-[var(--text-primary)]">
-              {breathPhaseLabel}
+              {rescueElapsed >= RESCUE_TOTAL_SEC
+                ? 'Complete — Well done'
+                : isInhale
+                  ? `Gentle Inhale (${INHALE_SEC - cyclePos}s)`
+                  : `Slow Exhale (${CYCLE_SEC - cyclePos}s)`}
             </div>
             <div className="flex items-center gap-2 pt-1">
               <button
@@ -671,6 +762,27 @@ export function EnergyView() {
         </div>
       </section>
 
+      {/* Visual Consistency Heatmap */}
+      <CleanHeatmap30d
+        cells={heatmap30.cells}
+        cleanDays={heatmap30.cleanDays}
+        trackedDays={heatmap30.trackedDays}
+      />
+
+      {/* 24-Hour Risk Radar & 14-Day Trend */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <HourlyRiskRadar
+          buckets={radar24.buckets}
+          peakResetHour={radar24.peakResetHour}
+          peakResetCount={radar24.peakResetCount}
+        />
+        <TrendChart14d
+          points={trend14}
+          gapStats={gapStats}
+          cleanDays30={heatmap30.cleanDays}
+        />
+      </div>
+
       {/* AM/PM Risk Windows & Top Triggers */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="studio-panel rounded-[var(--radius-lg)] border p-5">
@@ -750,14 +862,18 @@ export function EnergyView() {
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
           {ENERGY_MILESTONES.map((m) => {
-            const reached = liveDays >= m.days || bestSec >= m.days * 86_400;
+            const targetSec = m.days * 86_400;
+            const reached = liveDays >= m.days || bestSec >= targetSec;
+            const pct = reached
+              ? 100
+              : Math.min(99, Math.round((Math.max(liveSec, bestSec) / targetSec) * 100));
             return (
               <div
                 key={m.days}
                 className={`rounded-[var(--radius-md)] border p-3 text-center ${
                   reached
                     ? 'border-[var(--accent-primary)]/70 bg-[var(--accent-soft)]/45'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 opacity-75'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60'
                 }`}
               >
                 <div
@@ -768,6 +884,15 @@ export function EnergyView() {
                   {m.title}
                 </div>
                 <div className="mt-0.5 text-xs text-[var(--text-muted)]">{m.subtitle}</div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                  <div
+                    className="progress-fill h-full w-full rounded-full bg-[var(--accent-primary)]"
+                    style={{ transform: `scaleX(${pct / 100})` }}
+                  />
+                </div>
+                <div className="font-mono tabular mt-1 text-[0.7rem] font-semibold text-[var(--text-muted)]">
+                  {pct}%
+                </div>
               </div>
             );
           })}
@@ -826,16 +951,41 @@ export function EnergyView() {
 
       {/* Chronological History Log */}
       <section className="studio-panel rounded-[var(--radius-lg)] border p-5">
-        <h3 className="font-display mb-3.5 text-base font-bold text-[var(--text-primary)]">
-          Activity History ({recentEvents.length})
-        </h3>
-        {recentEvents.length === 0 ? (
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
+            Activity History ({recentEvents.length})
+          </h3>
+          <div className="flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1">
+            {([
+              { key: 'all', label: 'All' },
+              { key: 'urge_surfed', label: 'Urges Won' },
+              { key: 'reset', label: 'Resets' },
+            ] as const).map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setHistoryFilter(f.key)}
+                aria-pressed={historyFilter === f.key}
+                className={`min-h-[30px] rounded-full px-2.5 text-xs font-semibold ${
+                  historyFilter === f.key
+                    ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {filteredEvents.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)]">
-            No events recorded yet. Log urges surfed or resets to track time patterns clearly.
+            {recentEvents.length === 0
+              ? 'No events recorded yet. Log urges surfed or resets to track time patterns clearly.'
+              : 'No events match this filter.'}
           </p>
         ) : (
           <ul className="divide-y divide-[var(--border-subtle)]">
-            {recentEvents.map((ev) => (
+            {filteredEvents.map((ev) => (
               <li key={ev.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">

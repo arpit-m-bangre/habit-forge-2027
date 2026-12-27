@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  build14DayTrend,
+  build24HourRadar,
+  build30DayHeatmap,
   computeEnergyStats,
   computeLiveStreakSeconds,
+  computeResetGapStats,
   createDefaultEnergyState,
   formatCompactDuration,
   formatDateTimeAmPm,
   formatDurationParts,
+  formatHourAmPm,
+  getNextMilestoneProgress,
   getTimeWindowForHour,
   hashPin,
   parseEnergyState,
@@ -86,5 +92,67 @@ describe('domain/energy', () => {
     expect(h1).toBe(h2);
     expect(h1).not.toBe(h3);
     expect(h1).not.toContain('1234');
+  });
+
+  it('computes next milestone ring progress cleanly across stages', () => {
+    const m1 = getNextMilestoneProgress(12 * 3600);
+    expect(m1.title).toBe('Day 1');
+    expect(m1.progressPct).toBe(50);
+    expect(m1.remainingSec).toBe(12 * 3600);
+    expect(m1.allReached).toBe(false);
+
+    const m2 = getNextMilestoneProgress(2 * 86_400);
+    expect(m2.title).toBe('Day 3');
+    expect(m2.progressPct).toBe(67);
+
+    const done = getNextMilestoneProgress(100 * 86_400);
+    expect(done.allReached).toBe(true);
+    expect(done.progressPct).toBe(100);
+  });
+
+  it('builds 30-day heatmap, 24-hour AM/PM radar, 14-day trend, and reset gap stats', () => {
+    const state = createDefaultEnergyState();
+    state.streakStartIso = new Date(2026, 11, 20, 0, 0).toISOString();
+    state.dailyPledgeDates = ['2026-12-27'];
+    state.dailyStates = { '2026-12-27': 'calm' };
+    state.events = [
+      { id: 'r1', timestampIso: new Date(2026, 11, 21, 23, 10).toISOString(), kind: 'reset', trigger: 'late_night' },
+      { id: 'r2', timestampIso: new Date(2026, 11, 23, 23, 45).toISOString(), kind: 'reset', trigger: 'late_night' },
+      { id: 'u1', timestampIso: new Date(2026, 11, 27, 9, 15).toISOString(), kind: 'urge_surfed', trigger: 'scrolling' },
+    ];
+
+    const heat = build30DayHeatmap(state, '2026-12-27');
+    expect(heat.cells).toHaveLength(30);
+    expect(heat.cells.find((c) => c.dateKey === '2026-12-27')?.level).toBe('strong');
+    expect(heat.cells.find((c) => c.dateKey === '2026-12-27')?.mood).toBe('calm');
+    expect(heat.cells.find((c) => c.dateKey === '2026-12-21')?.level).toBe('reset');
+    expect(heat.cleanDays).toBeGreaterThanOrEqual(5);
+
+    const radar = build24HourRadar(state.events);
+    expect(radar.buckets).toHaveLength(24);
+    expect(radar.peakResetHour).toBe(23);
+    expect(radar.peakResetCount).toBe(2);
+    expect(formatHourAmPm(23)).toBe('11 PM');
+    expect(formatHourAmPm(0)).toBe('12 AM');
+    expect(formatHourAmPm(12)).toBe('12 PM');
+
+    const trend = build14DayTrend(state, '2026-12-27');
+    expect(trend).toHaveLength(14);
+    expect(trend[13]?.urgesWon).toBe(1);
+    expect(trend[13]?.pledged).toBe(true);
+
+    const gaps = computeResetGapStats(state.events);
+    expect(gaps.avgGapSec).toBeGreaterThan(48 * 3600);
+    expect(gaps.longestGapSec).toBe(gaps.avgGapSec);
+
+    // Backward-compat parse without dailyStates field
+    const legacy = JSON.stringify({
+      streakStartIso: null,
+      bestStreakSec: 0,
+      events: [],
+      privacyLockEnabled: false,
+      dailyPledgeDates: [],
+    });
+    expect(parseEnergyState(legacy).dailyStates).toBeUndefined();
   });
 });

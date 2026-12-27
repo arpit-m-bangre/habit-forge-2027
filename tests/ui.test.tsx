@@ -178,6 +178,18 @@ describe('Habit Forge 2027 UI Integration', () => {
     await user.click(screen.getByRole('button', { name: 'Save & Restart Clock' }));
     expect(await screen.findByText('Activity History (2)')).toBeInTheDocument();
 
+    // New visual trackers & daily state check
+    expect(screen.getByText('30-Day Consistency Map')).toBeInTheDocument();
+    expect(screen.getByText('24-Hour Risk Radar (AM/PM)')).toBeInTheDocument();
+    expect(screen.getByText('14-Day Trend')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Calm' }));
+    expect(screen.getByRole('button', { name: 'Calm' })).toHaveAttribute('aria-pressed', 'true');
+
+    // History filter pills
+    await user.click(screen.getByRole('button', { name: 'Resets' }));
+    expect(screen.getByRole('button', { name: 'Resets' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'All' }));
+
     // Setup PIN and lock
     await user.click(screen.getByRole('button', { name: 'Set PIN' }));
     await user.type(screen.getByLabelText('New 4-digit PIN'), '2580');
