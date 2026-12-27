@@ -51,3 +51,24 @@ Keeping multiple routine switchers diluted focus. v3 centers exclusively on the 
 - **WCAG 2.2 AA Contrast:** `20 / 20` light + dark text/surface pairs passing (`4.90:1` to `17.98:1`)
 - **Anti-Slop Audit:** `0` literal `#` hex in `.ts/.tsx`, `0` `transition-all`, `0` `outline-none`
 - **Responsive Overflow:** `overflowX: false` verified via CDP at `393×873`, `768×1024`, and `1440×900`
+
+---
+
+## 5. v4 Feature Expansion (`27 Dec 2026` — `seeded_v4` + Discreet `Energy` Tab)
+
+### Architectural Decisions
+- **Zero SQL Migration Needed:**
+  - `hf_habits.preset_group` is already `text`, so `routine_24h` (`15` check-off rows) and `fiverr_2_5h` (`3` numeric cards = `2.5 hrs`) sync seamlessly via existing Realtime hooks.
+  - The discreet **`Energy`** module stores its entire state in `hf_settings` (`key = 'energy_tracker_v1'`), giving automatic Last-Write-Wins Supabase Realtime sync and full JSON Vault backup coverage with zero schema changes.
+- **Metric Isolation (`ScoreBanner.tsx`):**
+  - Core `Study hours` (`0.0 / 6.0 hrs`) and `overallStreak` remain scoped strictly to core study habits (`presetGroup !== 'routine_24h' && presetGroup !== 'fiverr_2_5h'`).
+  - `24 hr` displays its own `X/15 done` header bar; `2.5 hr Fiverr Work` displays its own `X.X / 2.5 hrs` header bar.
+- **Privacy & Pure SVG Visuals (`src/domain/energy.ts`, `EnergyView.tsx`, `EnergyVisuals.tsx`):**
+  - Optional 4-digit PIN stored strictly as a `SHA-256` hash (`crypto.subtle.digest`) with auto-lock on `visibilitychange` and `Esc` quick return to `Today`.
+  - All visual trackers (`MilestoneRing`, `CleanHeatmap30d`, `HourlyRiskRadar`, `TrendChart14d`) built in lightweight zero-dependency SVG using CSS design tokens (`0` hardcoded `#` hex literals).
+  - Guided `90s` calm breath rescue uses smooth `4s` inhale / `6s` slow exhale pacing with zero breath holds.
+- **Updated Verification Baseline (`main 4baf199` • `gh-pages 46412ac` • `index-CUmP-tjT.js`):**
+  - **TypeScript:** `npx tsc --noEmit` — `0` errors
+  - **ESLint:** `npm run lint` — `0` errors
+  - **Vitest:** `6` files, **`46 / 46`** passing specs (`energy.test.ts` + expanded `db.test.ts` & `ui.test.tsx`)
+  - **Anti-Slop Audit:** `0` hardcoded `#` hex literals in `src/**/*.ts(x)`

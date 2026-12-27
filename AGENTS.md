@@ -4,7 +4,7 @@
 
 ## 1. Project Identity & Live URLs
 
-- **App Name:** Habit Forge 2027 (v3 — Obsidian Calm & Ember Glow)
+- **App Name:** Habit Forge 2027 (v4 — Obsidian Calm & Ember Glow)
 - **Live Web & Installable PWA:** `https://arpit-m-bangre.github.io/habit-forge-2027/`
 - **GitHub Repository:** `https://github.com/arpit-m-bangre/habit-forge-2027` (`main` = source, `gh-pages` = built `dist/`)
 - **Supabase Project ID:** `monvmhzttsetmlgxswin` (`https://monvmhzttsetmlgxswin.supabase.co`, APAC/Mumbai free tier)
@@ -12,20 +12,24 @@
 - **Primary Devices:** Web Desktop (`1440×900`), Tablet (`768×1024`), and **Xiaomi 11 Lite NE 5G** (`393×873` CSS px, `20:9` AMOLED standalone PWA)
 - **Tech Stack:** React 19, TypeScript, Vite 6, Tailwind CSS v4, Dexie 4 (IndexedDB), Zod, Lucide React, `@supabase/supabase-js`, `vite-plugin-pwa`
 
-## 2. Single Active Plan & Domain Rules
+## 2. Active Sections & Domain Rules
 
-- **Single Plan Only:** `Daily 6-Hour Study Plan` (`6.0 hrs/day` total). **`Workday · 3.0h` and `<PresetSwitcher />` were intentionally removed** in v3 (`seeded_v3` archives legacy `preset_wfh_*` rows while keeping all historical logs and custom habits intact).
-- **Exact 6 Default Habits (`src/domain/presets.ts`):**
+- **Core Study Plan (Unchanged & Isolated):** `Daily 6-Hour Study Plan` (`6.0 hrs/day` total). **`Workday · 3.0h` and `<PresetSwitcher />` were intentionally removed** in v3 (`seeded_v3` archives legacy `preset_wfh_*` rows while keeping all historical logs and custom habits intact).
+- **Exact 6 Default Study Habits (`src/domain/presets.ts`):**
   1. `1. SQL + Unix + ELT` — `1.0 hr` (`30-day → 15-day → 7-day` cycle stage tracker)
   2. `2. Python + Pandas` — `1.0 hr` (`30-day → 15-day → 7-day` cycle stage tracker)
   3. `3. Live Class` — `1.0 hr`
   4. `4. Notes + Practice` — `1.5 hrs`
   5. `5. Reading Notes` — `1.0 hr`
   6. `6. SQL 650 Code Bank` — `0.5 hr` (`30 min`)
+- **Additional Non-Destructive v4 Sections (`seeded_v4` — Zero SQL Migration):**
+  - **`24 hr` (`src/components/today/Routine24hSection.tsx`):** `15` collapsible `AM/PM` check-off routine rows (`routine_24h`, `unit: 'done'`) keeping `Study hours` isolated at `0.0 / 6.0 hrs`.
+  - **`2.5 hr Fiverr Work`:** Separate collapsible `3`-card numeric track (`fiverr_2_5h`: `1.5 + 0.5 + 0.5 = 2.5 hrs`) reusing `NumericHabitCard` with full Focus Timer and streak support.
+  - **Discreet `Energy` Tab (`src/domain/energy.ts`, `src/components/energy/EnergyView.tsx`, `EnergyVisuals.tsx`):** Stored under `hf_settings` key `energy_tracker_v1` with optional 4-digit `SHA-256` PIN lock + auto-lock on tab hide + `Esc` quick hide, live `Days / Hours / Min / Sec` clean-streak clock, `90s` smooth-paced breath rescue (`4s` in / `6s` out, zero holds), `MilestoneRing`, `CleanHeatmap30d`, `HourlyRiskRadar` (`AM/PM`), `TrendChart14d` (`Avg/Longest Gap`), `Today state` mood pills, `7` milestone fill bars, `5`-section practical guide, and filtered `AM/PM` Activity History.
 - **Core Features Preserved:**
   - `"Kavi"` interactive SVG study buddy (`src/components/buddy/StudyBuddyPod.tsx`, `src/domain/buddyFsm.ts`, 7-state FSM + `atan2` eye-tracking).
   - Timestamp-persisted Live Focus Timer (`hf2027_focus_timer_v1` in `localStorage`) logging directly to IndexedDB.
-  - `14`-day dynamic `DateRibbon`, `2/mo` Grace Shields, `5s` Undo archive toast, `2027 Execution Grid` (`53×7` SVG heatmap with `Jan..Dec` & `Mon/Wed/Fri` labels), Weekday Consistency bars, Habit Breakdown table, and `Zod`-validated JSON/CSV Data Vault.
+  - `14`-day dynamic `DateRibbon`, `2/mo` Grace Shields, `5s` Undo archive toast, `2027 Execution Grid` (`53×7` SVG heatmap with `Jan..Dec` & `Mon/Wed/Fri` labels), Weekday Consistency bars, Habit Breakdown table with section badges (`Study` / `24 hr` / `Fiverr`), and `Zod`-validated JSON/CSV Data Vault.
 
 ## 3. Design System (`Obsidian Calm & Ember Glow`)
 
@@ -37,7 +41,7 @@
 - **Dual Palettes (`WCAG 2.2 AA` verified `4.90:1` to `17.98:1`):**
   - **AMOLED Dark (`#080E0D` canvas, `#111918` surface):** Emerald-Mint completion `#34D399` + Ember-Amber focus/streak `#FF8A4C` + Gold shield `#FBBF24`.
   - **Warm Alabaster Light (`#F6F4EF` canvas, `#FFFFFF` surface):** Emerald `#0F7657` + Ember `#C2410C` + Shield `#9A550C`.
-- **Effects & Mobile UX:** Hover lift & ambient glow (`@media (hover: hover)`), mobile tactile press (`active:scale-[0.96]`), completion pop pulse, radial hero spotlight, `prefers-reduced-motion: reduce` support, and a **floating bottom pill dock** (`Today` • `Ledger` • `+` • `Vault`) for thumb-zone navigation on Xiaomi 11 Lite NE 5G.
+- **Effects & Mobile UX:** Hover lift & ambient glow (`@media (hover: hover)`), mobile tactile press (`active:scale-[0.96]`), completion pop pulse, radial hero spotlight, `prefers-reduced-motion: reduce` support, and a balanced **floating bottom pill dock** (`Today` • `Ledger` • `+` • `Energy` • `Vault`) for thumb-zone navigation on Xiaomi 11 Lite NE 5G.
 
 ## 4. Local-First + Supabase Realtime Sync
 
@@ -68,6 +72,6 @@
    npm test -- --run
    npm run build
    ```
-   Baseline: `5` test files, `36 / 36` passing Vitest tests.
+   Baseline: `6` test files, `46 / 46` passing Vitest tests.
 4. **Safe `gh-pages` deploy:** Always delete any stale local `gh-pages` branch before creating a fresh orphan worktree (`dist/*` + `.nojekyll`) — see [docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md](docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md).
 5. **Do not push/deploy without explicit user approval.**
