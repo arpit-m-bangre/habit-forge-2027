@@ -3,7 +3,7 @@ import { z } from 'zod';
 export type HabitKind = 'boolean' | 'numeric' | 'metric';
 export type HabitCategory = 'code' | 'body' | 'mind' | 'career';
 export type PresetKey = 'daily_6h' | 'wfh_3h';
-export type PresetGroup = PresetKey | 'bridge_4h' | 'full_6h' | 'custom';
+export type PresetGroup = PresetKey | 'bridge_4h' | 'full_6h' | 'routine_24h' | 'fiverr_2_5h' | 'custom';
 
 export interface Habit {
   id: string;
@@ -53,7 +53,7 @@ export const HabitSchema = z.object({
   step: z.number().finite().positive(),
   unit: z.string().min(1).max(20),
   scheduleDays: z.array(z.number().int().min(0).max(6)).min(1),
-  presetGroup: z.enum(['daily_6h', 'bridge_4h', 'full_6h', 'wfh_3h', 'custom']),
+  presetGroup: z.enum(['daily_6h', 'bridge_4h', 'full_6h', 'wfh_3h', 'routine_24h', 'fiverr_2_5h', 'custom']),
   sortOrder: z.number().int().min(0),
   archivedAt: z.string().optional(),
 });

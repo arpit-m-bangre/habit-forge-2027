@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import { SEED_HABITS } from '../domain/presets.ts';
+import { FIVERR_2_5H_HABITS, ROUTINE_24H_HABITS, SEED_HABITS } from '../domain/presets.ts';
 import { roundDecimal } from '../domain/decimal.ts';
 import { countMonthlyFreezesUsed, MAX_MONTHLY_FREEZES } from '../domain/streak.ts';
 import type {
@@ -36,48 +36,70 @@ export async function ensureSeeded(
 ): Promise<void> {
   await targetDb.transaction('rw', targetDb.habits, targetDb.settings, async () => {
     const seededV3 = await targetDb.settings.get('seeded_v3');
-    if (seededV3?.value === 'true') {
+    const seededV4 = await targetDb.settings.get('seeded_v4');
+    if (seededV3?.value === 'true' && seededV4?.value === 'true') {
       return;
     }
 
     const nowIso = new Date().toISOString();
-    const seedIds = new Set(SEED_HABITS.map((h) => h.id));
     const existing = await targetDb.habits.toArray();
-    for (const h of existing) {
-      if (h.presetGroup !== 'custom' && !seedIds.has(h.id) && !h.archivedAt) {
-        await targetDb.habits.update(h.id, { archivedAt: nowIso, updatedAt: nowIso });
-      }
-    }
-
-    // Ensure all 6 Daily 6-Hour Study Plan habits exist without overwriting user-edited targets or logs
     const existingIds = new Set(existing.map((h) => h.id));
-    const toAdd: Habit[] = SEED_HABITS.filter((h) => !existingIds.has(h.id)).map((h) => ({
-      ...h,
-      archivedAt: h.presetGroup === initialPreset ? undefined : nowIso,
-      updatedAt: nowIso,
-    }));
 
-    if (toAdd.length > 0) {
-      await targetDb.habits.bulkPut(toAdd);
-    }
-
-    // Ensure Daily 6-Hour habits are active if user migrated from removed wfh_3h preset
-    const currentPreset = await targetDb.settings.get('active_preset');
-    if (currentPreset?.value === 'wfh_3h' || !currentPreset) {
-      for (const h of SEED_HABITS) {
-        const match = existing.find((e) => e.id === h.id);
-        if (match?.archivedAt) {
-          await targetDb.habits.update(h.id, { archivedAt: undefined, updatedAt: nowIso });
+    if (seededV3?.value !== 'true') {
+      const protectedGroups = new Set(['custom', 'routine_24h', 'fiverr_2_5h']);
+      const seedIds = new Set(SEED_HABITS.map((h) => h.id));
+      for (const h of existing) {
+        if (!protectedGroups.has(h.presetGroup) && !seedIds.has(h.id) && !h.archivedAt) {
+          await targetDb.habits.update(h.id, { archivedAt: nowIso, updatedAt: nowIso });
         }
       }
+
+      // Ensure all 6 Daily 6-Hour Study Plan habits exist without overwriting user-edited targets or logs
+      const toAdd: Habit[] = SEED_HABITS.filter((h) => !existingIds.has(h.id)).map((h) => ({
+        ...h,
+        archivedAt: h.presetGroup === initialPreset ? undefined : nowIso,
+        updatedAt: nowIso,
+      }));
+
+      if (toAdd.length > 0) {
+        await targetDb.habits.bulkPut(toAdd);
+        for (const h of toAdd) existingIds.add(h.id);
+      }
+
+      // Ensure Daily 6-Hour habits are active if user migrated from removed wfh_3h preset
+      const currentPreset = await targetDb.settings.get('active_preset');
+      if (currentPreset?.value === 'wfh_3h' || !currentPreset) {
+        for (const h of SEED_HABITS) {
+          const match = existing.find((e) => e.id === h.id);
+          if (match?.archivedAt) {
+            await targetDb.habits.update(h.id, { archivedAt: undefined, updatedAt: nowIso });
+          }
+        }
+      }
+
+      await targetDb.settings.bulkPut([
+        { key: 'seeded_v1', value: 'true', updatedAt: nowIso },
+        { key: 'seeded_v2', value: 'true', updatedAt: nowIso },
+        { key: 'seeded_v3', value: 'true', updatedAt: nowIso },
+        { key: 'active_preset', value: initialPreset, updatedAt: nowIso },
+      ]);
     }
 
-    await targetDb.settings.bulkPut([
-      { key: 'seeded_v1', value: 'true', updatedAt: nowIso },
-      { key: 'seeded_v2', value: 'true', updatedAt: nowIso },
-      { key: 'seeded_v3', value: 'true', updatedAt: nowIso },
-      { key: 'active_preset', value: initialPreset, updatedAt: nowIso },
-    ]);
+    // seeded_v4: non-destructively add "24 hr" AM/PM routine (15 rows) + "2.5 hr Fiverr Work" (3 rows)
+    if (seededV4?.value !== 'true') {
+      const extraToAdd: Habit[] = [...ROUTINE_24H_HABITS, ...FIVERR_2_5H_HABITS]
+        .filter((h) => !existingIds.has(h.id))
+        .map((h) => ({
+          ...h,
+          updatedAt: nowIso,
+        }));
+
+      if (extraToAdd.length > 0) {
+        await targetDb.habits.bulkPut(extraToAdd);
+      }
+
+      await targetDb.settings.put({ key: 'seeded_v4', value: 'true', updatedAt: nowIso });
+    }
   });
 }
 
@@ -91,7 +113,13 @@ export async function switchPresetMode(
     const updates: Habit[] = [];
 
     for (const habit of allHabits) {
-      if (habit.presetGroup === 'custom') continue;
+      if (
+        habit.presetGroup === 'custom' ||
+        habit.presetGroup === 'routine_24h' ||
+        habit.presetGroup === 'fiverr_2_5h'
+      ) {
+        continue;
+      }
       if (habit.presetGroup === presetKey && habit.archivedAt) {
         updates.push({ ...habit, archivedAt: undefined, updatedAt: nowIso });
       } else if (habit.presetGroup !== presetKey && !habit.archivedAt) {

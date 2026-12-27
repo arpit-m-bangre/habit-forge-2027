@@ -29,14 +29,73 @@ afterEach(async () => {
 });
 
 describe('db/database', () => {
-  it('seeds Daily 6-Hour Study Plan idempotently even when called concurrently', async () => {
+  it('seeds Daily 6-Hour Study Plan, 24 hr AM/PM routine, and 2.5 hr Fiverr Work idempotently', async () => {
     const testDb = createTestDb();
     await Promise.all([ensureSeeded(testDb), ensureSeeded(testDb)]);
     const allHabits = await testDb.habits.toArray();
     const active = allHabits.filter((h) => !h.archivedAt);
-    expect(active).toHaveLength(6);
-    const totalHours = active.reduce((acc, h) => acc + h.target, 0);
-    expect(totalHours).toBe(6.0);
+    expect(active).toHaveLength(24);
+
+    const study = active.filter((h) => h.presetGroup === 'daily_6h');
+    const routine24h = active.filter((h) => h.presetGroup === 'routine_24h');
+    const fiverr = active.filter((h) => h.presetGroup === 'fiverr_2_5h');
+
+    expect(study).toHaveLength(6);
+    expect(study.reduce((acc, h) => acc + h.target, 0)).toBe(6.0);
+    expect(routine24h).toHaveLength(15);
+    expect(fiverr).toHaveLength(3);
+    expect(fiverr.reduce((acc, h) => acc + h.target, 0)).toBe(2.5);
+  });
+
+  it('migrates seeded_v3 DB to seeded_v4 non-destructively preserving logs and custom habits', async () => {
+    const testDb = createTestDb();
+    await testDb.settings.bulkPut([
+      { key: 'seeded_v1', value: 'true' },
+      { key: 'seeded_v2', value: 'true' },
+      { key: 'seeded_v3', value: 'true' },
+      { key: 'active_preset', value: 'daily_6h' },
+    ]);
+    await testDb.habits.put({
+      id: 'plan6h_1_sql_unix_elt',
+      title: '1. SQL + Unix + ELT',
+      category: 'code',
+      kind: 'numeric',
+      target: 1.0,
+      step: 0.5,
+      unit: 'hrs',
+      scheduleDays: [0, 1, 2, 3, 4, 5, 6],
+      presetGroup: 'daily_6h',
+      sortOrder: 1,
+    });
+    await testDb.habits.put({
+      id: 'custom_keep',
+      title: 'Keep Me',
+      category: 'mind',
+      kind: 'boolean',
+      target: 1,
+      step: 1,
+      unit: 'done',
+      scheduleDays: [0, 1, 2, 3, 4, 5, 6],
+      presetGroup: 'custom',
+      sortOrder: 50,
+    });
+    await testDb.dailyLogs.put({
+      id: '2027-01-04:plan6h_1_sql_unix_elt',
+      dateKey: '2027-01-04',
+      habitId: 'plan6h_1_sql_unix_elt',
+      value: 1,
+      targetSnapshot: 1,
+      completed: true,
+      updatedAt: '2027-01-04T10:00:00.000Z',
+    });
+
+    await ensureSeeded(testDb);
+    const active = (await testDb.habits.toArray()).filter((h) => !h.archivedAt);
+    expect(active.some((h) => h.id === 'custom_keep')).toBe(true);
+    expect(active.some((h) => h.id === 'r24_01_fresh_up')).toBe(true);
+    expect(active.some((h) => h.id === 'fiverr_1_client_work')).toBe(true);
+    expect((await testDb.dailyLogs.get('2027-01-04:plan6h_1_sql_unix_elt'))?.completed).toBe(true);
+    expect((await testDb.settings.get('seeded_v4'))?.value).toBe('true');
   });
 
   it('migrates legacy seeded_v1 DB to seeded_v2 while preserving custom habits', async () => {
@@ -109,7 +168,9 @@ describe('db/database', () => {
 
     await ensureSeeded(testDb);
     const activeAfter = (await testDb.habits.toArray()).filter((h) => !h.archivedAt);
-    expect(activeAfter).toHaveLength(6);
+    expect(activeAfter.filter((h) => h.presetGroup === 'daily_6h')).toHaveLength(6);
+    expect(activeAfter.filter((h) => h.presetGroup === 'routine_24h')).toHaveLength(15);
+    expect(activeAfter.filter((h) => h.presetGroup === 'fiverr_2_5h')).toHaveLength(3);
     expect(activeAfter.some((h) => h.id === 'plan6h_1_sql_unix_elt')).toBe(true);
     expect(activeAfter.some((h) => h.id === 'preset_wfh_delivery')).toBe(false);
 

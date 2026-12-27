@@ -15,6 +15,13 @@ const PERIODS: { key: PeriodKey; label: string; days: number }[] = [
   { key: '365', label: 'Year', days: 365 },
 ];
 
+function sectionBadgeLabel(presetGroup: string): string | null {
+  if (presetGroup === 'routine_24h') return '24 hr';
+  if (presetGroup === 'fiverr_2_5h') return 'Fiverr';
+  if (presetGroup === 'daily_6h') return 'Study';
+  return null;
+}
+
 export function AnalyticsView() {
   const {
     todayKey,
@@ -181,9 +188,27 @@ export function AnalyticsView() {
                     freezesSet,
                     todayKey,
                   );
+                  const badge = sectionBadgeLabel(h.presetGroup);
                   return (
                     <tr key={h.id}>
-                      <td className="py-3 pr-3 font-medium text-[var(--text-primary)]">{h.title}</td>
+                      <td className="py-3 pr-3 font-medium text-[var(--text-primary)]">
+                        <span className="inline-flex flex-wrap items-center gap-2">
+                          <span>{h.title}</span>
+                          {badge ? (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[0.7rem] font-semibold ${
+                                h.presetGroup === 'fiverr_2_5h'
+                                  ? 'bg-[var(--focus-spark-soft)] text-[var(--focus-spark)]'
+                                  : h.presetGroup === 'routine_24h'
+                                    ? 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                                    : 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                              }`}
+                            >
+                              {badge}
+                            </span>
+                          ) : null}
+                        </span>
+                      </td>
                       <td className="tabular py-3 px-2 text-right font-semibold text-[var(--accent-primary)]">
                         {s.current}d
                       </td>

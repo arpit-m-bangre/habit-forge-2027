@@ -18,7 +18,10 @@ export function ScoreBanner() {
     actions,
   } = useHabits();
 
-  const scheduled = activeHabits.filter((h) => isScheduledOn(h.scheduleDays, selectedDate));
+  const coreHabits = activeHabits.filter(
+    (h) => h.presetGroup !== 'routine_24h' && h.presetGroup !== 'fiverr_2_5h',
+  );
+  const scheduled = coreHabits.filter((h) => isScheduledOn(h.scheduleDays, selectedDate));
   let completedCount = 0;
   let loggedHours = 0;
   let targetStudyHours = 0;
@@ -33,7 +36,7 @@ export function ScoreBanner() {
   }
 
   const pct = scheduled.length > 0 ? Math.round((completedCount / scheduled.length) * 100) : 0;
-  const overallStreak = computeOverallStreak(activeHabits, logsByDateAndHabit, freezesSet, todayKey);
+  const overallStreak = computeOverallStreak(coreHabits, logsByDateAndHabit, freezesSet, todayKey);
   const usedFreezes = countMonthlyFreezesUsed(freezesSet, selectedDate);
   const remainingFreezes = Math.max(0, MAX_MONTHLY_FREEZES - usedFreezes);
   const isDayFrozen = freezesSet.has(selectedDate);

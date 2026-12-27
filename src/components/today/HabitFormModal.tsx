@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { useHabits } from '../../context/HabitProvider.tsx';
-import type { HabitCategory, HabitKind } from '../../db/schema.ts';
+import type { HabitCategory, HabitKind, PresetGroup } from '../../db/schema.ts';
 
 const DAY_LABELS = [
   { day: 1, label: 'M' },
@@ -20,6 +20,7 @@ export function HabitFormModal() {
   const [subtitle, setSubtitle] = useState('');
   const [category, setCategory] = useState<HabitCategory>('code');
   const [kind, setKind] = useState<HabitKind>('boolean');
+  const [section, setSection] = useState<PresetGroup>('custom');
   const [target, setTarget] = useState('1');
   const [step, setStep] = useState('1');
   const [unit, setUnit] = useState('done');
@@ -33,6 +34,7 @@ export function HabitFormModal() {
       setSubtitle(editingHabit.subtitle ?? '');
       setCategory(editingHabit.category);
       setKind(editingHabit.kind);
+      setSection(editingHabit.presetGroup);
       setTarget(String(editingHabit.target));
       setStep(String(editingHabit.step));
       setUnit(editingHabit.unit);
@@ -42,6 +44,7 @@ export function HabitFormModal() {
       setSubtitle('');
       setCategory('code');
       setKind('boolean');
+      setSection('custom');
       setTarget('1');
       setStep('1');
       setUnit('done');
@@ -117,7 +120,7 @@ export function HabitFormModal() {
     await actions.saveHabitForm({
       id: editingHabit?.id,
       sortOrder: editingHabit?.sortOrder,
-      presetGroup: editingHabit?.presetGroup ?? 'custom',
+      presetGroup: section,
       title: cleanTitle,
       subtitle: subtitle.trim() || undefined,
       category,
@@ -218,6 +221,23 @@ export function HabitFormModal() {
                 <option value="metric">Body / Metric Log</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="habit-section" className="mb-1.5 block text-sm font-semibold text-[var(--text-secondary)]">
+              Section
+            </label>
+            <select
+              id="habit-section"
+              value={section}
+              onChange={(e) => setSection(e.target.value as PresetGroup)}
+              className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-base text-[var(--text-primary)]"
+            >
+              <option value="daily_6h">Daily 6-Hour Study Plan</option>
+              <option value="routine_24h">24 hr (AM/PM Routine)</option>
+              <option value="fiverr_2_5h">2.5 hr Fiverr Work</option>
+              <option value="custom">Custom / Study List</option>
+            </select>
           </div>
 
           {kind !== 'boolean' ? (

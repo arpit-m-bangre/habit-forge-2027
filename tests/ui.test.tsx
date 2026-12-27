@@ -126,4 +126,33 @@ describe('Habit Forge 2027 UI Integration', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
+
+  it('renders separate 24 hr AM/PM routine and 2.5 hr Fiverr Work sections without polluting Study hours', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText('24 hr')).toBeInTheDocument();
+    expect(screen.getByText('0/15 done')).toBeInTheDocument();
+    expect(screen.getByText('7:00 AM – 7:15 AM')).toBeInTheDocument();
+    expect(screen.getByText('11:30 PM – 7:00 AM')).toBeInTheDocument();
+
+    expect(screen.getByText('2.5 hr Fiverr Work')).toBeInTheDocument();
+    expect(screen.getByText('0.0 / 2.5 hrs')).toBeInTheDocument();
+    expect(screen.getByText('0.0 / 6.0 hrs')).toBeInTheDocument();
+
+    // Check off first 24 hr routine item
+    await user.click(screen.getByText('Fresh up'));
+    await waitFor(() => {
+      expect(screen.getByText('1/15 done')).toBeInTheDocument();
+    });
+
+    // Increment Fiverr client work by 0.5 hr -> Study hours stays 0.0 / 6.0 hrs
+    await user.click(
+      screen.getByRole('button', { name: /Increase 1\. Fiverr Client \/ Gig Work/i }),
+    );
+    await waitFor(() => {
+      expect(screen.getByText('0.5 / 2.5 hrs')).toBeInTheDocument();
+    });
+    expect(screen.getByText('0.0 / 6.0 hrs')).toBeInTheDocument();
+  });
 });
