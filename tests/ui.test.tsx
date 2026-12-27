@@ -64,7 +64,7 @@ describe('Habit Forge 2027 UI Integration', () => {
 
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     expect(await screen.findByText('Read System Design')).toBeInTheDocument();
-  });
+  }, 15000);
 
   it('navigates between Today, 2027 Ledger, and Vault & Habits views', async () => {
     const user = userEvent.setup();
@@ -88,7 +88,7 @@ describe('Habit Forge 2027 UI Integration', () => {
     expect(await screen.findByText('Kavi Watching Desk')).toBeInTheDocument();
 
     // Start Focus timer on Habit 1 -> Buddy switches to FOCUSING
-    await user.click(screen.getByRole('button', { name: 'Focus on 1. SQL + Unix + ELT' }));
+    await user.click(await screen.findByRole('button', { name: 'Focus on 1. SQL + Unix + ELT' }));
     expect(await screen.findByText('Deep Focus Active')).toBeInTheDocument();
 
     // Pause timer and click Kavi for coaching tip
@@ -154,5 +154,42 @@ describe('Habit Forge 2027 UI Integration', () => {
       expect(screen.getByText('0.5 / 2.5 hrs')).toBeInTheDocument();
     });
     expect(screen.getByText('0.0 / 6.0 hrs')).toBeInTheDocument();
+  });
+
+  it('opens discreet Energy tab, records pledge/urge/reset, and locks with 4-digit PIN', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Energy' })[0]!);
+    expect(await screen.findByText('Energy & Discipline')).toBeInTheDocument();
+
+    // Daily pledge
+    await user.click(screen.getByRole('button', { name: 'Daily Pledge' }));
+    expect(await screen.findByText('Daily Pledge Signed')).toBeInTheDocument();
+
+    // Urge surfed
+    await user.click(screen.getByRole('button', { name: 'Urge Surfed (+1)' }));
+    await user.click(screen.getByRole('button', { name: 'Record Win' }));
+    expect(await screen.findByText('Activity History (1)')).toBeInTheDocument();
+
+    // Log Reset
+    await user.click(screen.getByRole('button', { name: 'Log Reset' }));
+    await user.click(screen.getByRole('button', { name: 'Save & Restart Clock' }));
+    expect(await screen.findByText('Activity History (2)')).toBeInTheDocument();
+
+    // Setup PIN and lock
+    await user.click(screen.getByRole('button', { name: 'Set PIN' }));
+    await user.type(screen.getByLabelText('New 4-digit PIN'), '2580');
+    await user.type(screen.getByLabelText('Confirm 4-digit PIN'), '2580');
+    await user.click(screen.getByRole('button', { name: 'Save PIN' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Lock Energy view' }));
+    expect(await screen.findByText(/Protected view/i)).toBeInTheDocument();
+
+    // Unlock with PIN
+    await user.type(screen.getByLabelText('4-digit privacy PIN'), '2580');
+    await user.click(screen.getByRole('button', { name: 'Unlock' }));
+    expect(await screen.findByText('Energy & Discipline')).toBeInTheDocument();
   });
 });

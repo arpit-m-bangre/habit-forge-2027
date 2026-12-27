@@ -8,6 +8,7 @@ import {
   Plus,
   RefreshCw,
   Sun,
+  Zap,
 } from 'lucide-react';
 import { useHabits, type AppView } from '../../context/HabitProvider.tsx';
 import { useSync } from '../../context/SyncProvider.tsx';
@@ -15,6 +16,7 @@ import { useSync } from '../../context/SyncProvider.tsx';
 const NAV_ITEMS: { id: AppView; label: string; shortLabel: string; icon: typeof CheckSquare }[] = [
   { id: 'today', label: 'Today', shortLabel: 'Today', icon: CheckSquare },
   { id: 'analytics', label: '2027 Ledger', shortLabel: 'Ledger', icon: BarChart3 },
+  { id: 'energy', label: 'Energy', shortLabel: 'Energy', icon: Zap },
   { id: 'vault', label: 'Vault & Habits', shortLabel: 'Vault', icon: Database },
 ];
 

@@ -24,6 +24,12 @@ import type { DailyLog, Habit, PresetKey } from '../db/schema.ts';
 import { toLocalDateKey } from '../domain/date.ts';
 import { stepDecimal } from '../domain/decimal.ts';
 import {
+  ENERGY_SETTING_KEY,
+  parseEnergyState,
+  serializeEnergyState,
+  type EnergyTrackerState,
+} from '../domain/energy.ts';
+import {
   elapsedToHabitIncrement,
   getElapsedSeconds,
   INITIAL_TIMER_STATE,
@@ -34,7 +40,7 @@ import {
 } from '../domain/timer.ts';
 import { useSync } from './SyncProvider.tsx';
 
-export type AppView = 'today' | 'analytics' | 'vault';
+export type AppView = 'today' | 'analytics' | 'energy' | 'vault';
 export type ThemeMode = 'dark' | 'light';
 
 export interface ToastNotice {
@@ -70,6 +76,7 @@ interface HabitContextValue {
   closeFormModal: () => void;
   timer: FocusTimerState;
   elapsedSec: number;
+  energyState: EnergyTrackerState;
   recentCheerMessage: string | null;
   gazeTarget: { x: number; y: number } | null;
   setGazeTarget: (pt: { x: number; y: number } | null) => void;
@@ -90,6 +97,7 @@ interface HabitContextValue {
     pauseFocusTimer: () => void;
     resetFocusTimer: () => void;
     commitFocusTimerToHabit: () => Promise<void>;
+    saveEnergyState: (next: EnergyTrackerState) => Promise<void>;
   };
 }
 
@@ -99,7 +107,7 @@ function readInitialView(): AppView {
   try {
     const params = new URLSearchParams(window.location.search);
     const v = params.get('view');
-    if (v === 'today' || v === 'analytics' || v === 'vault') return v;
+    if (v === 'today' || v === 'analytics' || v === 'energy' || v === 'vault') return v;
   } catch {
     // ignore URL errors in non-browser tests
   }
@@ -274,6 +282,12 @@ export function HabitProvider({ children }: { children: ReactNode }) {
   const allLogs = useLiveQuery(() => db.dailyLogs.toArray(), [], []) ?? [];
   const freezes = useLiveQuery(() => db.freezes.toArray(), [], []) ?? [];
   const presetSetting = useLiveQuery(() => db.settings.get('active_preset'), [], undefined);
+  const energySetting = useLiveQuery(() => db.settings.get(ENERGY_SETTING_KEY), [], undefined);
+
+  const energyState = useMemo(
+    () => parseEnergyState(energySetting?.value),
+    [energySetting?.value],
+  );
 
   const activePreset = (presetSetting?.value as PresetKey | undefined) ?? 'daily_6h';
 
@@ -409,6 +423,19 @@ export function HabitProvider({ children }: { children: ReactNode }) {
     setTimer(resetTimer());
   }, []);
 
+  const saveEnergyState = useCallback(
+    async (next: EnergyTrackerState) => {
+      const nowIso = new Date().toISOString();
+      await db.settings.put({
+        key: ENERGY_SETTING_KEY,
+        value: serializeEnergyState(next),
+        updatedAt: nowIso,
+      });
+      scheduleSync();
+    },
+    [scheduleSync],
+  );
+
   const commitFocusTimerToHabit = useCallback(async () => {
     if (!timer.habitId) return;
     const habit = activeHabits.find((h) => h.id === timer.habitId);
@@ -466,6 +493,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       },
       timer,
       elapsedSec,
+      energyState,
       recentCheerMessage,
       gazeTarget,
       setGazeTarget,
@@ -484,6 +512,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
         pauseFocusTimer,
         resetFocusTimer,
         commitFocusTimerToHabit,
+        saveEnergyState,
       },
     }),
     [
@@ -507,6 +536,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       isFormOpen,
       timer,
       elapsedSec,
+      energyState,
       recentCheerMessage,
       gazeTarget,
       logHabitValue,
@@ -523,6 +553,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       pauseFocusTimer,
       resetFocusTimer,
       commitFocusTimerToHabit,
+      saveEnergyState,
     ],
   );
 

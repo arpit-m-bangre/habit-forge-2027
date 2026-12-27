@@ -1,4 +1,5 @@
 import { AnalyticsView } from './components/analytics/AnalyticsView.tsx';
+import { EnergyView } from './components/energy/EnergyView.tsx';
 import { TopNav } from './components/layout/TopNav.tsx';
 import { UndoToast } from './components/layout/UndoToast.tsx';
 import { HabitFormModal } from './components/today/HabitFormModal.tsx';
@@ -30,6 +31,8 @@ function AppShell() {
           <TodayView />
         ) : activeView === 'analytics' ? (
           <AnalyticsView />
+        ) : activeView === 'energy' ? (
+          <EnergyView />
         ) : (
           <VaultView />
         )}
