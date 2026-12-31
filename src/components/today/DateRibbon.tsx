@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Shield } from 'lucide-react';
 import { useHabits } from '../../context/HabitProvider.tsx';
+import { LEDGER_MIN_DATE_KEY } from '../../db/database.ts';
 import {
   addDays,
   buildDateRibbon,
@@ -10,6 +11,12 @@ import {
   isScheduledOn,
 } from '../../domain/date.ts';
 import { isHabitCompletedForLog } from '../../domain/streak.ts';
+
+const FIRST_WEEK_END_2027 = addDays(LEDGER_MIN_DATE_KEY, 6); // 2027-01-07 (ensures zero 2026 dates)
+
+function clampWindowEnd(candidate: string): string {
+  return candidate < FIRST_WEEK_END_2027 ? FIRST_WEEK_END_2027 : candidate;
+}
 
 export function DateRibbon() {
   const {
@@ -21,20 +28,21 @@ export function DateRibbon() {
     freezesSet,
   } = useHabits();
 
-  const [windowEndKey, setWindowEndKey] = useState<string>(() => todayKey);
+  const [windowEndKey, setWindowEndKey] = useState<string>(() => clampWindowEnd(todayKey));
 
-  // Keep selectedDate visible inside the 7-day floating ribbon window when navigating into the past
+  // Keep selectedDate visible inside the 7-day 2027-only ribbon window
   useEffect(() => {
     const windowStart = addDays(windowEndKey, -6);
     if (selectedDate < windowStart) {
-      setWindowEndKey(selectedDate);
+      setWindowEndKey(clampWindowEnd(addDays(selectedDate, 6)));
     } else if (selectedDate > windowEndKey) {
-      setWindowEndKey(selectedDate > todayKey ? todayKey : selectedDate);
+      setWindowEndKey(clampWindowEnd(selectedDate > todayKey ? todayKey : selectedDate));
     }
   }, [selectedDate, windowEndKey, todayKey]);
 
   const ribbonDays = useMemo(() => buildDateRibbon(windowEndKey, 7), [windowEndKey]);
   const isViewingPast = selectedDate !== todayKey;
+  const atMin2027 = selectedDate <= LEDGER_MIN_DATE_KEY;
 
   return (
     <section aria-label="Date navigation" className="py-1">
@@ -42,8 +50,9 @@ export function DateRibbon() {
         <button
           type="button"
           aria-label="Previous day"
+          disabled={atMin2027}
           onClick={() => setSelectedDate(addDays(selectedDate, -1))}
-          className="interactive-surface inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+          className="interactive-surface inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] disabled:opacity-35"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -51,6 +60,7 @@ export function DateRibbon() {
         <div className="grid flex-1 grid-cols-7 gap-1 sm:gap-2">
           {ribbonDays.map((dateKey) => {
             const isSelected = dateKey === selectedDate;
+            const isFuture = dateKey > todayKey;
             const isFrozen = freezesSet.has(dateKey);
             const scheduled = activeHabits.filter(
               (h) =>
@@ -68,13 +78,16 @@ export function DateRibbon() {
               <button
                 key={dateKey}
                 type="button"
+                disabled={isFuture}
                 onClick={() => setSelectedDate(dateKey)}
                 aria-label={`${formatLongDate(dateKey)}, ${doneCount} of ${scheduled.length} completed`}
                 aria-pressed={isSelected}
                 className={`interactive-surface flex min-h-[66px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-2 ${
                   isSelected
                     ? 'floating-pill-shadow bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
-                    : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/80 hover:text-[var(--text-primary)]'
+                    : isFuture
+                      ? 'cursor-default bg-transparent text-[var(--text-muted)] opacity-45'
+                      : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/80 hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span
@@ -140,7 +153,7 @@ export function DateRibbon() {
           <button
             type="button"
             onClick={() => {
-              setWindowEndKey(todayKey);
+              setWindowEndKey(clampWindowEnd(todayKey));
               setSelectedDate(todayKey);
             }}
             className="interactive-surface rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-soft)]"

@@ -13,6 +13,7 @@ import {
   db,
   deleteHabitPermanently,
   ensureSeeded,
+  LEDGER_MIN_DATE_KEY,
   reorderHabits,
   restoreHabit,
   saveHabit,
@@ -123,15 +124,23 @@ function readInitialView(): AppView {
   return 'today';
 }
 
+function clampTo2027(dateKey: string): string {
+  return dateKey < LEDGER_MIN_DATE_KEY ? LEDGER_MIN_DATE_KEY : dateKey;
+}
+
+function getEffectiveTodayKey(): string {
+  return clampTo2027(toLocalDateKey());
+}
+
 function readInitialDate(fallbackToday: string): string {
   try {
     const params = new URLSearchParams(window.location.search);
     const d = params.get('date');
-    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) return clampTo2027(d);
   } catch {
     // ignore
   }
-  return fallbackToday;
+  return clampTo2027(fallbackToday);
 }
 
 function readInitialTheme(): ThemeMode {
@@ -162,9 +171,9 @@ function readStoredTimer(): FocusTimerState {
 
 export function HabitProvider({ children }: { children: ReactNode }) {
   const { scheduleSync, notifyHabitDeleted, notifyFreezeRemoved } = useSync();
-  const [todayKey, setTodayKey] = useState<string>(() => toLocalDateKey());
+  const [todayKey, setTodayKey] = useState<string>(() => getEffectiveTodayKey());
   const [selectedDate, setSelectedDateState] = useState<string>(() =>
-    readInitialDate(toLocalDateKey()),
+    readInitialDate(getEffectiveTodayKey()),
   );
   const [activeView, setActiveViewState] = useState<AppView>(() => readInitialView());
   const [theme, setTheme] = useState<ThemeMode>(() => readInitialTheme());
@@ -217,7 +226,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
   // Midnight local-calendar rollover watcher
   useEffect(() => {
     const syncMidnight = () => {
-      const fresh = toLocalDateKey();
+      const fresh = getEffectiveTodayKey();
       setTodayKey((prev) => {
         if (prev !== fresh) {
           setSelectedDateState((cur) => (cur === prev ? fresh : cur));
@@ -254,8 +263,9 @@ export function HabitProvider({ children }: { children: ReactNode }) {
 
   const setSelectedDate = useCallback(
     (dateKey: string) => {
-      setSelectedDateState(dateKey);
-      syncUrl(activeView, dateKey);
+      const safeKey = clampTo2027(dateKey);
+      setSelectedDateState(safeKey);
+      syncUrl(activeView, safeKey);
     },
     [activeView, syncUrl],
   );

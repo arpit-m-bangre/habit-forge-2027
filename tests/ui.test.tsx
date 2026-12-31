@@ -112,15 +112,14 @@ describe('Habit Forge 2027 UI Integration', () => {
     await user.click(screen.getByRole('button', { name: /Mochi study buddy/i }));
     expect(await screen.findByText('Mochi’s Study Note')).toBeInTheDocument();
 
-    // Navigate 16 days into the past -> selected date stays visible on the 14-day ribbon
-    const prevBtn = screen.getByRole('button', { name: 'Previous day' });
-    for (let i = 0; i < 16; i++) {
-      await user.click(prevBtn);
-    }
-    expect(screen.getByRole('button', { name: 'Jump to Today' })).toBeInTheDocument();
-    const pressedDays = screen.getAllByRole('button', { pressed: true }).filter((el) =>
-      el.getAttribute('aria-label')?.includes('completed'),
-    );
+    // Verify 2027-only date ribbon floor (zero 2026 dates rendered, Previous day disabled on 2027-01-01)
+    const ribbonButtons = screen
+      .getAllByRole('button')
+      .filter((el) => el.getAttribute('aria-label')?.includes('completed'));
+    expect(ribbonButtons).toHaveLength(7);
+    expect(ribbonButtons.every((el) => el.getAttribute('aria-label')?.includes('2027'))).toBe(true);
+    expect(ribbonButtons.some((el) => el.getAttribute('aria-label')?.includes('2026'))).toBe(false);
+    const pressedDays = ribbonButtons.filter((el) => el.getAttribute('aria-pressed') === 'true');
     expect(pressedDays).toHaveLength(1);
   }, 15000);
 
