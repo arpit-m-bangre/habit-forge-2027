@@ -430,7 +430,7 @@ export function build30DayHeatmap(
   for (let offset = 29; offset >= 0; offset--) {
     const dateKey = addDays(todayKey, -offset);
     const [y, m, d] = dateKey.split('-').map(Number);
-    const labelDate = new Date(y ?? 2026, (m ?? 1) - 1, d ?? 1);
+    const labelDate = new Date(y ?? 2027, (m ?? 1) - 1, d ?? 1);
     const shortLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(
       labelDate,
     );
@@ -550,7 +550,7 @@ export function build14DayTrend(
   for (let offset = 13; offset >= 0; offset--) {
     const dateKey = addDays(todayKey, -offset);
     const [y, m, d] = dateKey.split('-').map(Number);
-    const labelDate = new Date(y ?? 2026, (m ?? 1) - 1, d ?? 1);
+    const labelDate = new Date(y ?? 2027, (m ?? 1) - 1, d ?? 1);
     const shortLabel = String(labelDate.getDate());
     points.push({
       dateKey,

@@ -1,6 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { HabitForgeDB } from '../db/database.ts';
+import {
+  isDateIn2027OrLater,
+  LEDGER_MIN_DATE_KEY,
+  sanitizeEnergyFor2027,
+  type HabitForgeDB,
+} from '../db/database.ts';
 import type { AppSettings, DailyLog, Habit, HabitCategory, HabitKind, PresetGroup, StreakFreeze } from '../db/schema.ts';
+import { ENERGY_SETTING_KEY } from '../domain/energy.ts';
 
 export const SUPABASE_CONFIG_KEY = 'hf2027_supabase_config';
 export const LAST_SYNC_KEY = 'hf2027_last_sync_at';
@@ -268,10 +274,21 @@ export async function syncWithSupabase(
 ): Promise<SyncSummary> {
   const nowIso = new Date().toISOString();
 
+  // Permanently purge pre-2027 (2026 and earlier) rows from cloud tables so they never resurrect
+  await Promise.all([
+    client.from('hf_daily_logs').delete().eq('user_id', userId).lt('date_key', LEDGER_MIN_DATE_KEY),
+    client
+      .from('hf_freezes')
+      .update({ deleted_at: nowIso, updated_at: nowIso })
+      .eq('user_id', userId)
+      .lt('date_key', LEDGER_MIN_DATE_KEY)
+      .is('deleted_at', null),
+  ]);
+
   const [
     localHabits,
-    localLogs,
-    localFreezes,
+    rawLocalLogs,
+    rawLocalFreezes,
     localSettings,
     remHabitsRes,
     remLogsRes,
@@ -283,10 +300,13 @@ export async function syncWithSupabase(
     targetDb.freezes.toArray(),
     targetDb.settings.toArray(),
     client.from('hf_habits').select('*').eq('user_id', userId).is('deleted_at', null),
-    client.from('hf_daily_logs').select('*').eq('user_id', userId),
-    client.from('hf_freezes').select('*').eq('user_id', userId).is('deleted_at', null),
+    client.from('hf_daily_logs').select('*').eq('user_id', userId).gte('date_key', LEDGER_MIN_DATE_KEY),
+    client.from('hf_freezes').select('*').eq('user_id', userId).gte('date_key', LEDGER_MIN_DATE_KEY).is('deleted_at', null),
     client.from('hf_settings').select('*').eq('user_id', userId),
   ]);
+
+  const localLogs = rawLocalLogs.filter((l) => isDateIn2027OrLater(l.dateKey));
+  const localFreezes = rawLocalFreezes.filter((f) => isDateIn2027OrLater(f.dateKey));
 
   if (remHabitsRes.error) throw new Error(remHabitsRes.error.message);
   if (remLogsRes.error) throw new Error(remLogsRes.error.message);
@@ -294,9 +314,19 @@ export async function syncWithSupabase(
   if (remSettingsRes.error) throw new Error(remSettingsRes.error.message);
 
   const remoteHabits = ((remHabitsRes.data ?? []) as RemoteHabitRow[]).map(habitFromRemote);
-  const remoteLogs = ((remLogsRes.data ?? []) as RemoteDailyLogRow[]).map(logFromRemote);
-  const remoteFreezes = ((remFreezesRes.data ?? []) as RemoteFreezeRow[]).map(freezeFromRemote);
-  const remoteSettings = ((remSettingsRes.data ?? []) as RemoteSettingRow[]).map(settingFromRemote);
+  const remoteLogs = ((remLogsRes.data ?? []) as RemoteDailyLogRow[])
+    .map(logFromRemote)
+    .filter((l) => isDateIn2027OrLater(l.dateKey));
+  const remoteFreezes = ((remFreezesRes.data ?? []) as RemoteFreezeRow[])
+    .map(freezeFromRemote)
+    .filter((f) => isDateIn2027OrLater(f.dateKey));
+  const remoteSettings = ((remSettingsRes.data ?? []) as RemoteSettingRow[])
+    .map(settingFromRemote)
+    .map((s) => {
+      if (s.key !== ENERGY_SETTING_KEY) return s;
+      const sanitized = sanitizeEnergyFor2027(s.value);
+      return sanitized.changed ? { ...s, value: sanitized.value, updatedAt: nowIso } : s;
+    });
 
   const habitsMerge = mergeByUpdatedAt(localHabits, remoteHabits, (h) => h.id);
   const logsMerge = mergeByUpdatedAt(localLogs, remoteLogs, (l) => l.id);

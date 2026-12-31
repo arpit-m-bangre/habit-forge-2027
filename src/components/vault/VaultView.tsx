@@ -15,6 +15,7 @@ import {
   exportBackupJson,
   exportLogsCsv,
   importBackupJson,
+  purgePre2027Data,
 } from '../../db/database.ts';
 import { parseBackupJson, type BackupDryRunResult } from '../../db/schema.ts';
 import { CloudSyncCard } from './CloudSyncCard.tsx';
@@ -84,8 +85,24 @@ export function VaultView() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const handlePurgePre2027 = async () => {
+    const res = await purgePre2027Data(db);
+    const total = res.logsRemoved + res.freezesRemoved + (res.energyCleaned ? 1 : 0);
+    setImportStatus(
+      total > 0
+        ? `Cleared pre-2027 data (${res.logsRemoved} logs, ${res.freezesRemoved} shields${res.energyCleaned ? ', Energy cleaned' : ''}).`
+        : 'Ledger is already 100% 2027-only clean.',
+    );
+  };
+
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-[1.75rem] font-extrabold tracking-tight text-[var(--text-primary)] sm:text-[2rem]">
+          Vault &amp; Habits
+        </h2>
+      </div>
+
       <CloudSyncCard />
 
       <section
@@ -116,6 +133,15 @@ export function VaultView() {
           >
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
             <span>Export CSV Logs</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handlePurgePre2027()}
+            className="interactive-surface inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <span>Clean Pre-2027 Data</span>
           </button>
 
           <label className="interactive-surface inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]">

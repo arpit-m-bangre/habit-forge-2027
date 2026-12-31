@@ -1,3 +1,4 @@
+import { isDateIn2027OrLater } from '../../db/database.ts';
 import type { DailyLog, Habit } from '../../db/schema.ts';
 import { addDays, getDayOfWeek, isScheduledOn } from '../../domain/date.ts';
 import { isHabitCompletedForLog } from '../../domain/streak.ts';
@@ -30,6 +31,7 @@ export function WeekdayBars({
 
   for (let i = 0; i < lookbackDays; i++) {
     const key = addDays(anchorDateKey, -i);
+    if (!isDateIn2027OrLater(key)) continue;
     const dow = getDayOfWeek(key);
     const bucket = totals.get(dow);
     if (!bucket) continue;

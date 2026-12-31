@@ -5,12 +5,136 @@ import {
   BUDDY_CHARACTERS,
   getBuddyById,
   resolveBuddyImageUrl,
+  type BuddyAliveRig,
   type BuddyCharacter,
 } from '../../domain/buddies.ts';
 import { isScheduledOn } from '../../domain/date.ts';
 import { computePupilOffset, deriveBuddyState, type BuddyMood } from '../../domain/buddyFsm.ts';
 import { isHabitCompletedForLog } from '../../domain/streak.ts';
 import { formatTimerClock } from '../../domain/timer.ts';
+
+function BuddyAliveOverlay({
+  rig,
+  mood,
+}: {
+  rig: BuddyAliveRig;
+  mood: BuddyMood;
+}) {
+  const isResting = mood === 'RESTING';
+  const isFocusing = mood === 'FOCUSING';
+  const blinkClass = isResting ? 'buddy-eyelid-resting' : 'buddy-eyelid-blink';
+
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    >
+      {/* Warm Desk Lamp Halo during Deep Focus */}
+      {isFocusing ? (
+        <circle
+          cx={rig.lamp.x}
+          cy={rig.lamp.y}
+          r="15"
+          fill="var(--buddy-halo)"
+          opacity="0.22"
+        />
+      ) : null}
+
+      {/* Gentle Rising Matcha Steam Wisps */}
+      <path
+        d={`M ${rig.steam.x - 1.5} ${rig.steam.y} Q ${rig.steam.x - 3} ${rig.steam.y - 5} ${rig.steam.x - 1} ${rig.steam.y - 10}`}
+        fill="none"
+        stroke="var(--clay-cream)"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        className="matcha-steam-1"
+      />
+      <path
+        d={`M ${rig.steam.x + 1.8} ${rig.steam.y + 1} Q ${rig.steam.x + 3.2} ${rig.steam.y - 4} ${rig.steam.x + 1.2} ${rig.steam.y - 9}`}
+        fill="none"
+        stroke="var(--clay-cream)"
+        strokeWidth="1.0"
+        strokeLinecap="round"
+        className="matcha-steam-2"
+      />
+
+      {/* Calibrated Eye Blink Overlay for Open-Eyed 3D Clay Buddies */}
+      {rig.blinkMode === 'eyelids' && rig.leftEye && rig.rightEye && rig.lidColorVar ? (
+        <g className={blinkClass}>
+          <ellipse
+            cx={rig.leftEye.x}
+            cy={rig.leftEye.y}
+            rx={rig.leftEye.rx}
+            ry={rig.leftEye.ry}
+            fill={rig.lidColorVar}
+          />
+          <path
+            d={`M ${rig.leftEye.x - rig.leftEye.rx * 0.72} ${rig.leftEye.y + 0.4} Q ${rig.leftEye.x} ${rig.leftEye.y + rig.leftEye.ry * 0.55} ${rig.leftEye.x + rig.leftEye.rx * 0.72} ${rig.leftEye.y + 0.4}`}
+            fill="none"
+            stroke="var(--lid-line)"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          />
+
+          <ellipse
+            cx={rig.rightEye.x}
+            cy={rig.rightEye.y}
+            rx={rig.rightEye.rx}
+            ry={rig.rightEye.ry}
+            fill={rig.lidColorVar}
+          />
+          <path
+            d={`M ${rig.rightEye.x - rig.rightEye.rx * 0.72} ${rig.rightEye.y + 0.4} Q ${rig.rightEye.x} ${rig.rightEye.y + rig.rightEye.ry * 0.55} ${rig.rightEye.x + rig.rightEye.rx * 0.72} ${rig.rightEye.y + 0.4}`}
+            fill="none"
+            stroke="var(--lid-line)"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          />
+        </g>
+      ) : null}
+
+      {/* Visor LED Blink for Bibo Desk Bot */}
+      {rig.blinkMode === 'visor' && rig.leftEye && rig.rightEye && rig.lidColorVar ? (
+        <g className={blinkClass}>
+          <ellipse
+            cx={rig.leftEye.x}
+            cy={rig.leftEye.y}
+            rx={rig.leftEye.rx}
+            ry={rig.leftEye.ry}
+            fill={rig.lidColorVar}
+          />
+          <line
+            x1={rig.leftEye.x - 1.8}
+            y1={rig.leftEye.y + 0.4}
+            x2={rig.leftEye.x + 1.8}
+            y2={rig.leftEye.y + 0.4}
+            stroke="var(--lid-line-bibo)"
+            strokeWidth="0.95"
+            strokeLinecap="round"
+          />
+          <ellipse
+            cx={rig.rightEye.x}
+            cy={rig.rightEye.y}
+            rx={rig.rightEye.rx}
+            ry={rig.rightEye.ry}
+            fill={rig.lidColorVar}
+          />
+          <line
+            x1={rig.rightEye.x - 1.8}
+            y1={rig.rightEye.y + 0.4}
+            x2={rig.rightEye.x + 1.8}
+            y2={rig.rightEye.y + 0.4}
+            stroke="var(--lid-line-bibo)"
+            strokeWidth="0.95"
+            strokeLinecap="round"
+          />
+        </g>
+      ) : null}
+    </svg>
+  );
+}
 
 function SproutSpiritSvg({
   progressPct,
@@ -31,15 +155,13 @@ function SproutSpiritSvg({
     <svg
       ref={svgRef}
       viewBox="0 0 220 156"
-      className={compact ? 'h-full w-full select-none' : 'h-40 w-full max-w-[240px] select-none'}
+      className={compact ? 'h-full w-full select-none' : 'h-44 w-full max-w-[260px] select-none'}
       aria-hidden="true"
     >
-      {/* Ambient Halo on Focus / Victory */}
       {mood === 'VICTORY_6H' || mood === 'CHEERING' || mood === 'FOCUSING' ? (
         <circle cx="110" cy="76" r="52" fill="var(--buddy-halo)" opacity="0.2" />
       ) : null}
 
-      {/* Minimalist Kyoto Desk Lamp */}
       <path
         d="M36 130 L36 68 Q36 56 50 56 L58 56"
         fill="none"
@@ -47,16 +169,19 @@ function SproutSpiritSvg({
         strokeWidth="3.5"
         strokeLinecap="round"
       />
-      <polygon points="52,50 66,50 70,61 48,61" fill="var(--buddy-eye-bg)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <polygon
+        points="52,50 66,50 70,61 48,61"
+        fill="var(--buddy-eye-bg)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
       <polygon
         points="48,61 70,61 84,130 38,130"
         fill="var(--buddy-halo)"
         opacity={mood === 'RESTING' ? '0.07' : '0.22'}
       />
 
-      {/* Forest Spirit Body */}
       <g className={mood === 'RESTING' ? '' : 'kavi-float'}>
-        {/* Sprouting Leaves — grow with study progress */}
         <path
           d="M110 46 Q110 34 110 28"
           fill="none"
@@ -80,11 +205,8 @@ function SproutSpiritSvg({
           transform="rotate(26 120 30)"
           fill="var(--buddy-leaf-bright)"
         />
-        {leafStage >= 3 ? (
-          <circle cx="110" cy="20" r="6" fill="var(--buddy-halo)" />
-        ) : null}
+        {leafStage >= 3 ? <circle cx="110" cy="20" r="6" fill="var(--buddy-halo)" /> : null}
 
-        {/* Round Matte Cream Spirit Body */}
         <ellipse
           cx="110"
           cy="86"
@@ -94,12 +216,9 @@ function SproutSpiritSvg({
           stroke="var(--border-strong)"
           strokeWidth="1.5"
         />
-
-        {/* Rosy Cheeks */}
         <ellipse cx="90" cy="84" rx="5.5" ry="3.2" fill="var(--focus-spark)" opacity="0.28" />
         <ellipse cx="130" cy="84" rx="5.5" ry="3.2" fill="var(--focus-spark)" opacity="0.28" />
 
-        {/* Eyes */}
         {mood === 'RESTING' ? (
           <g stroke="var(--buddy-pupil)" strokeWidth="2.4" fill="none" strokeLinecap="round">
             <path d="M94 76 Q99 80 104 76" />
@@ -114,7 +233,6 @@ function SproutSpiritSvg({
           </g>
         )}
 
-        {/* Calm Smile */}
         <path
           d="M105 84 Q110 88 115 84"
           fill="none"
@@ -124,7 +242,6 @@ function SproutSpiritSvg({
         />
       </g>
 
-      {/* Warm Oak Desk + Open Notebook + Matcha Cup */}
       <rect x="24" y="128" width="172" height="10" rx="5" fill="var(--buddy-desk)" />
       <rect x="86" y="120" width="48" height="9" rx="3" fill="var(--buddy-eye-bg)" stroke="var(--border-subtle)" strokeWidth="1.2" />
       <rect x="150" y="114" width="16" height="14" rx="4" fill="var(--buddy-eye-bg)" stroke="var(--border-strong)" strokeWidth="1.2" />
@@ -148,7 +265,7 @@ function ClassicOwlSvg({
     <svg
       ref={svgRef}
       viewBox="0 0 220 156"
-      className={compact ? 'h-full w-full select-none' : 'h-40 w-full max-w-[240px] select-none'}
+      className={compact ? 'h-full w-full select-none' : 'h-44 w-full max-w-[260px] select-none'}
       aria-hidden="true"
     >
       {mood === 'VICTORY_6H' || mood === 'CHEERING' ? (
@@ -283,10 +400,10 @@ export function StudyBuddyPod() {
   const [tipRequested, setTipRequested] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [tapPopping, setTapPopping] = useState(false);
 
   const activeBuddy = getBuddyById(buddyId);
 
-  // Close buddy picker modal on Escape
   useEffect(() => {
     if (!pickerOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -296,7 +413,6 @@ export function StudyBuddyPod() {
     return () => window.removeEventListener('keydown', onKey);
   }, [pickerOpen]);
 
-  // Track mouse gently via requestAnimationFrame when SVG buddy is active
   useEffect(() => {
     if (activeBuddy.renderMode === 'image') return;
     let rafId = 0;
@@ -314,7 +430,6 @@ export function StudyBuddyPod() {
     };
   }, [activeBuddy.renderMode]);
 
-  // Strictly isolate Buddy study ring to the Daily Study Plan (exclude 24 hr & Fiverr)
   const scheduledStudy = activeHabits.filter(
     (h) =>
       isScheduledOn(h.scheduleDays, selectedDate) &&
@@ -340,6 +455,13 @@ export function StudyBuddyPod() {
     ? activeHabits.find((h) => h.id === timer.habitId) ?? null
     : null;
 
+  const firstPendingStudyHabit =
+    scheduledStudy.find(
+      (h) => h.kind === 'numeric' && !isHabitCompletedForLog(h, logsByDateAndHabit.get(`${selectedDate}:${h.id}`)),
+    ) ??
+    scheduledStudy.find((h) => h.kind === 'numeric') ??
+    null;
+
   const buddy = deriveBuddyState({
     isTimerRunning: timer.running,
     activeTimerHabitTitle: activeTimerHabit?.title ?? null,
@@ -363,14 +485,28 @@ export function StudyBuddyPod() {
   }, [gazeTarget, pointer]);
 
   const progressPct = targetHours > 0 ? Math.min(1, loggedHours / targetHours) : 0;
-  const ringCircumference = 2 * Math.PI * 19;
-  const ringOffset = ringCircumference * (1 - progressPct);
 
   const handleBuddyClick = () => {
+    setTapPopping(true);
+    window.setTimeout(() => setTapPopping(false), 430);
     if (!tipRequested) {
       setTipRequested(true);
     } else {
       setTipIndex((prev) => prev + 1);
+    }
+  };
+
+  const handlePrimaryTimerButton = () => {
+    if (activeTimerHabit) {
+      if (timer.running) {
+        actions.pauseFocusTimer();
+      } else {
+        actions.startFocusHabit(activeTimerHabit);
+      }
+      return;
+    }
+    if (firstPendingStudyHabit) {
+      actions.startFocusHabit(firstPendingStudyHabit);
     }
   };
 
@@ -380,100 +516,68 @@ export function StudyBuddyPod() {
       return 'bg-[var(--accent-soft)] text-[var(--accent-primary)]';
     }
     if (mood === 'SHIELDED') return 'bg-[var(--shield-soft)] text-[var(--shield-primary)]';
-    return 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]';
+    return 'bg-[var(--bg-subtle)]/90 text-[var(--text-secondary)]';
   };
 
   const displayHeadline = buddy.headline.replace(/\bKavi\b/g, activeBuddy.name);
 
   return (
     <div className="space-y-4">
-      {/* 1. Study Buddy Card */}
+      {/* 1. Floating Ceramic Buddy Card (Matches Matcha Kyoto Top-Right) */}
       <aside
         aria-label={`${activeBuddy.name} study companion`}
-        className="studio-panel hero-spotlight rounded-[var(--radius-lg)] border p-4 sm:p-5"
+        className="studio-panel rounded-[var(--radius-lg)] border p-3.5 sm:p-4"
       >
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="font-display truncate text-base font-bold text-[var(--text-primary)]">
-                {activeBuddy.name}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setPickerOpen(true)}
-                aria-label="Switch study buddy"
-                className="interactive-surface inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-              >
-                <Users className="h-3 w-3" aria-hidden="true" />
-                <span>Switch</span>
-              </button>
-            </div>
+        <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="font-display shrink-0 text-base font-bold text-[var(--text-primary)]">
+              {activeBuddy.name}
+            </h2>
             <span
-              className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${renderMoodBadge(buddy.mood)}`}
+              className={`inline-flex min-w-0 items-center gap-1 rounded-full px-2 py-0.5 text-[0.7rem] font-semibold ${renderMoodBadge(buddy.mood)}`}
             >
-              <Sparkles className="h-3 w-3" aria-hidden="true" />
-              <span>{displayHeadline}</span>
+              <Sparkles className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{displayHeadline}</span>
             </span>
           </div>
 
-          {/* Compact circular 6.0h progress ring */}
-          <div
-            className="flex shrink-0 items-center gap-2"
-            title={`${loggedHours.toFixed(1)} of ${targetHours.toFixed(1)} hrs`}
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            aria-label="Switch study buddy"
+            className="interactive-surface inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
-            <svg width="44" height="44" viewBox="0 0 46 46" aria-hidden="true">
-              <circle
-                cx="23"
-                cy="23"
-                r="19"
-                fill="none"
-                stroke="var(--bg-subtle)"
-                strokeWidth="4"
-              />
-              <circle
-                cx="23"
-                cy="23"
-                r="19"
-                fill="none"
-                stroke="var(--accent-primary)"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={ringOffset}
-                transform="rotate(-90 23 23)"
-                className="ring-progress"
-              />
-            </svg>
-            <div className="text-right">
-              <div className="tabular text-sm font-bold text-[var(--text-primary)]">
-                {loggedHours.toFixed(1)}h
-              </div>
-              <div className="tabular text-xs text-[var(--text-muted)]">
-                / {targetHours.toFixed(1)}h
-              </div>
-            </div>
-          </div>
+            <Users className="h-3 w-3" aria-hidden="true" />
+            <span>Switch</span>
+          </button>
         </div>
 
-        {/* Buddy Stage (3D Clay Portrait or Interactive SVG) */}
+        {/* Alive 3D Desk Stage with Calibrated Eye Blink & Rising Matcha Steam */}
         <button
           type="button"
           onClick={handleBuddyClick}
           aria-label={`${activeBuddy.name} study buddy — click for a study tip`}
-          className={`interactive-surface group relative flex w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--buddy-stage-bg)] hover:border-[var(--border-strong)] ${
+          className={`interactive-surface group relative flex w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--buddy-stage-bg)] ${
             buddy.mood === 'FOCUSING' ? 'buddy-focus-ring' : ''
           }`}
         >
           {activeBuddy.renderMode === 'image' && activeBuddy.imageFile ? (
-            <img
-              src={resolveBuddyImageUrl(activeBuddy.imageFile)}
-              alt={`${activeBuddy.name} — ${activeBuddy.species}`}
-              className={`aspect-[4/3] w-full object-cover ${
-                buddy.mood === 'RESTING' ? 'opacity-85' : 'buddy-breathe'
+            <div
+              className={`relative aspect-[4/3] w-full ${
+                tapPopping ? 'buddy-tap-pop' : buddy.mood === 'RESTING' ? 'opacity-90' : 'buddy-breathe'
               }`}
-            />
+            >
+              <img
+                src={resolveBuddyImageUrl(activeBuddy.imageFile)}
+                alt={`${activeBuddy.name} — ${activeBuddy.species}`}
+                className="h-full w-full object-cover"
+              />
+              {activeBuddy.aliveRig ? (
+                <BuddyAliveOverlay rig={activeBuddy.aliveRig} mood={buddy.mood} />
+              ) : null}
+            </div>
           ) : activeBuddy.renderMode === 'svg_sprout' ? (
-            <div className="py-2">
+            <div className={`py-2 ${tapPopping ? 'buddy-tap-pop' : ''}`}>
               <SproutSpiritSvg
                 progressPct={progressPct}
                 mood={buddy.mood}
@@ -482,31 +586,30 @@ export function StudyBuddyPod() {
               />
             </div>
           ) : (
-            <div className="py-2">
+            <div className={`py-2 ${tapPopping ? 'buddy-tap-pop' : ''}`}>
               <ClassicOwlSvg mood={buddy.mood} pupil={pupil} svgRef={svgRef} />
             </div>
           )}
 
           {buddy.mood === 'FOCUSING' ? (
-            <span className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--focus-spark)] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[var(--text-on-accent)] shadow-sm">
-              Live Focus
+            <span className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--focus-spark)] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[var(--text-on-accent)] shadow-xs">
+              Focusing
             </span>
           ) : null}
         </button>
 
-        {/* Speech Bubble */}
-        <div className="mt-3 w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3">
-          <p className="text-sm leading-relaxed text-[var(--text-primary)]">{buddy.speech}</p>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Tap {activeBuddy.name} anytime for a calm study cue.
-          </p>
-        </div>
+        {/* Whisper-Clean Study Cue Line */}
+        <p className="mt-2.5 px-1 text-xs leading-relaxed text-[var(--text-muted)]">
+          {tipRequested || recentCheerMessage || buddy.mood !== 'WATCHING'
+            ? buddy.speech
+            : `Tap ${activeBuddy.name} anytime for a calm study cue.`}
+        </p>
       </aside>
 
-      {/* 2. Clean Separate Focus Timer Card */}
+      {/* 2. Floating Ceramic Focus Timer Card (Matches Matcha Kyoto Reference) */}
       <section
         aria-label="Focus timer"
-        className="studio-panel rounded-[var(--radius-lg)] border p-4 sm:p-5"
+        className="studio-panel rounded-[var(--radius-lg)] border p-5"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="font-display truncate text-base font-bold text-[var(--text-primary)]">
@@ -514,45 +617,44 @@ export function StudyBuddyPod() {
           </span>
           {activeTimerHabit ? (
             <span className="rounded-full bg-[var(--focus-spark-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--focus-spark)]">
-              {timer.running ? 'Running' : 'Paused'}
+              {timer.running ? 'Live' : 'Paused'}
             </span>
           ) : null}
         </div>
 
-        <div className="my-3 text-center">
-          <div className="tabular font-display text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+        <div className="my-3.5 text-center">
+          <div className="font-display tabular text-[2.5rem] font-extrabold leading-none tracking-tight text-[var(--text-primary)]">
             {formatTimerClock(elapsedSec)}
           </div>
         </div>
 
-        {activeTimerHabit ? (
-          <div className="flex flex-wrap items-center gap-2">
-            {timer.running ? (
-              <button
-                type="button"
-                onClick={actions.pauseFocusTimer}
-                className="interactive-surface inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-              >
-                <Pause className="h-4 w-4" aria-hidden="true" />
-                <span>Pause</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => actions.startFocusHabit(activeTimerHabit)}
-                className="interactive-surface hover-glow-focus inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--focus-spark)] px-4 text-sm font-semibold text-[var(--text-on-accent)]"
-              >
-                <Play className="h-4 w-4" aria-hidden="true" />
-                <span>Resume</span>
-              </button>
-            )}
+        <button
+          type="button"
+          onClick={handlePrimaryTimerButton}
+          disabled={!activeTimerHabit && !firstPendingStudyHabit}
+          className="interactive-surface floating-pill-shadow hover-glow-accent flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-45"
+        >
+          {timer.running ? (
+            <>
+              <Pause className="h-4 w-4" aria-hidden="true" />
+              <span>Pause</span>
+            </>
+          ) : (
+            <>
+              <Play className="h-4 w-4" aria-hidden="true" />
+              <span>{activeTimerHabit ? 'Resume' : 'Start / Pause'}</span>
+            </>
+          )}
+        </button>
 
+        {activeTimerHabit ? (
+          <div className="mt-2.5 flex items-center gap-2">
             <button
               type="button"
               onClick={() => void actions.commitFocusTimerToHabit()}
-              className="interactive-surface hover-glow-accent inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-primary-hover)]"
+              className="interactive-surface inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-[12px] border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--text-on-accent)]"
             >
-              <Check className="h-4 w-4" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Log Time</span>
             </button>
 
@@ -560,22 +662,18 @@ export function StudyBuddyPod() {
               type="button"
               onClick={actions.resetFocusTimer}
               aria-label="Reset focus timer"
-              className="interactive-surface inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              className="interactive-surface inline-flex h-[38px] w-[38px] items-center justify-center rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
-        ) : (
-          <p className="text-center text-xs text-[var(--text-muted)]">
-            Hit Focus on any study block to start a live session.
-          </p>
-        )}
+        ) : null}
       </section>
 
       {/* 3. 9-Character Buddy Switcher Modal */}
       {pickerOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--text-primary)]/45 p-3 backdrop-blur-xs sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--text-primary)]/40 p-3 backdrop-blur-xs sm:p-5"
           role="dialog"
           aria-modal="true"
           aria-label="Choose your study buddy"
@@ -593,7 +691,7 @@ export function StudyBuddyPod() {
                   </h2>
                 </div>
                 <p className="mt-0.5 text-sm text-[var(--text-muted)]">
-                  9 calm companions &bull; synced automatically across your devices
+                  9 calm companions with live blink &bull; synced across your devices
                 </p>
               </div>
               <button

@@ -1,7 +1,136 @@
 import Dexie, { type Table } from 'dexie';
 import { FIVERR_2_5H_HABITS, ROUTINE_24H_HABITS, SEED_HABITS } from '../domain/presets.ts';
 import { roundDecimal } from '../domain/decimal.ts';
+import {
+  ENERGY_SETTING_KEY,
+  parseEnergyState,
+  serializeEnergyState,
+} from '../domain/energy.ts';
 import { countMonthlyFreezesUsed, MAX_MONTHLY_FREEZES } from '../domain/streak.ts';
+
+export const LEDGER_MIN_DATE_KEY = '2027-01-01';
+const LEDGER_MIN_EPOCH_MS = Date.parse('2027-01-01T00:00:00.000Z');
+
+export function isDateIn2027OrLater(dateKey: string): boolean {
+  return dateKey >= LEDGER_MIN_DATE_KEY;
+}
+
+export function sanitizeEnergyFor2027(rawValue: string): {
+  changed: boolean;
+  value: string;
+} {
+  const parsed = parseEnergyState(rawValue);
+  let changed = false;
+
+  const nextEvents = parsed.events.filter((ev) => {
+    const ms = Date.parse(ev.timestampIso);
+    const keep = !Number.isNaN(ms) && ms >= LEDGER_MIN_EPOCH_MS;
+    if (!keep) changed = true;
+    return keep;
+  });
+
+  const nextPledges = parsed.dailyPledgeDates.filter((d) => {
+    const keep = isDateIn2027OrLater(d);
+    if (!keep) changed = true;
+    return keep;
+  });
+
+  let nextDailyStates = parsed.dailyStates;
+  if (parsed.dailyStates) {
+    const filtered: Record<string, (typeof parsed.dailyStates)[string]> = {};
+    for (const [dateKey, mood] of Object.entries(parsed.dailyStates)) {
+      if (isDateIn2027OrLater(dateKey)) {
+        filtered[dateKey] = mood;
+      } else {
+        changed = true;
+      }
+    }
+    nextDailyStates = Object.keys(filtered).length > 0 ? filtered : undefined;
+  }
+
+  let nextStart = parsed.streakStartIso;
+  let nextBest = parsed.bestStreakSec;
+  if (nextStart) {
+    const startMs = Date.parse(nextStart);
+    if (Number.isNaN(startMs) || startMs < LEDGER_MIN_EPOCH_MS) {
+      nextStart = null;
+      nextBest = 0;
+      changed = true;
+    }
+  }
+
+  if (!changed) return { changed: false, value: rawValue };
+
+  return {
+    changed: true,
+    value: serializeEnergyState({
+      ...parsed,
+      streakStartIso: nextStart,
+      bestStreakSec: nextBest,
+      events: nextEvents,
+      dailyPledgeDates: nextPledges,
+      dailyStates: nextDailyStates,
+    }),
+  };
+}
+
+/**
+ * Permanently removes all pre-2027 (2026 and earlier) logs, freezes, and Energy history
+ * while preserving all 2027+ records, habits, Buddy selection, and Energy PIN lock.
+ */
+export async function purgePre2027Data(
+  targetDb: HabitForgeDB = db,
+): Promise<{ logsRemoved: number; freezesRemoved: number; energyCleaned: boolean }> {
+  let logsRemoved = 0;
+  let freezesRemoved = 0;
+  let energyCleaned = false;
+  const nowIso = new Date().toISOString();
+
+  await targetDb.transaction(
+    'rw',
+    targetDb.dailyLogs,
+    targetDb.freezes,
+    targetDb.settings,
+    async () => {
+      const oldLogIds = (await targetDb.dailyLogs.toArray())
+        .filter((l) => !isDateIn2027OrLater(l.dateKey))
+        .map((l) => l.id);
+      if (oldLogIds.length > 0) {
+        await targetDb.dailyLogs.bulkDelete(oldLogIds);
+        logsRemoved = oldLogIds.length;
+      }
+
+      const oldFreezeKeys = (await targetDb.freezes.toArray())
+        .filter((f) => !isDateIn2027OrLater(f.dateKey))
+        .map((f) => f.dateKey);
+      if (oldFreezeKeys.length > 0) {
+        await targetDb.freezes.bulkDelete(oldFreezeKeys);
+        freezesRemoved = oldFreezeKeys.length;
+      }
+
+      const energyRow = await targetDb.settings.get(ENERGY_SETTING_KEY);
+      if (energyRow?.value) {
+        const sanitized = sanitizeEnergyFor2027(energyRow.value);
+        if (sanitized.changed) {
+          await targetDb.settings.put({
+            key: ENERGY_SETTING_KEY,
+            value: sanitized.value,
+            updatedAt: nowIso,
+          });
+          energyCleaned = true;
+        }
+      }
+
+      await targetDb.settings.put({
+        key: 'purged_pre_2027_v1',
+        value: 'true',
+        updatedAt: nowIso,
+      });
+    },
+  );
+
+  return { logsRemoved, freezesRemoved, energyCleaned };
+}
 import type {
   AppSettings,
   BackupPayload,
@@ -34,9 +163,12 @@ export async function ensureSeeded(
   targetDb: HabitForgeDB = db,
   initialPreset: PresetKey = 'daily_6h',
 ): Promise<void> {
+  let needsPre2027Purge = false;
   await targetDb.transaction('rw', targetDb.habits, targetDb.settings, async () => {
     const seededV3 = await targetDb.settings.get('seeded_v3');
     const seededV4 = await targetDb.settings.get('seeded_v4');
+    const purgedPre2027 = await targetDb.settings.get('purged_pre_2027_v1');
+    needsPre2027Purge = purgedPre2027?.value !== 'true';
     if (seededV3?.value === 'true' && seededV4?.value === 'true') {
       return;
     }
@@ -101,6 +233,10 @@ export async function ensureSeeded(
       await targetDb.settings.put({ key: 'seeded_v4', value: 'true', updatedAt: nowIso });
     }
   });
+
+  if (needsPre2027Purge) {
+    await purgePre2027Data(targetDb);
+  }
 }
 
 export async function switchPresetMode(
@@ -277,12 +413,21 @@ export async function importBackupJson(
         ]);
       }
 
+      const filteredLogs = payload.dailyLogs.filter((l) => isDateIn2027OrLater(l.dateKey));
+      const filteredFreezes = payload.freezes.filter((f) => isDateIn2027OrLater(f.dateKey));
+      const filteredSettings = payload.settings.map((s) => {
+        if (s.key !== ENERGY_SETTING_KEY) return s;
+        const sanitized = sanitizeEnergyFor2027(s.value);
+        return sanitized.changed ? { ...s, value: sanitized.value } : s;
+      });
+
       if (payload.habits.length > 0) await targetDb.habits.bulkPut(payload.habits);
-      if (payload.dailyLogs.length > 0) await targetDb.dailyLogs.bulkPut(payload.dailyLogs);
-      if (payload.freezes.length > 0) await targetDb.freezes.bulkPut(payload.freezes);
-      if (payload.settings.length > 0) await targetDb.settings.bulkPut(payload.settings);
+      if (filteredLogs.length > 0) await targetDb.dailyLogs.bulkPut(filteredLogs);
+      if (filteredFreezes.length > 0) await targetDb.freezes.bulkPut(filteredFreezes);
+      if (filteredSettings.length > 0) await targetDb.settings.bulkPut(filteredSettings);
       await targetDb.settings.put({ key: 'seeded_v1', value: 'true' });
       await targetDb.settings.put({ key: 'seeded_v2', value: 'true' });
+      await targetDb.settings.put({ key: 'purged_pre_2027_v1', value: 'true' });
     },
   );
 }

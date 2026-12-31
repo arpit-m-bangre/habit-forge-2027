@@ -1,9 +1,7 @@
-import { Archive, Check, Flame, Minus, Pause, Pencil, Play, Plus } from 'lucide-react';
+import { Archive, Check, Flame, Minus, Pause, Pencil, Plus } from 'lucide-react';
 import type { DailyLog, Habit } from '../../db/schema.ts';
-import { computeStudyCycleStage } from '../../domain/cycle.ts';
 import { stepDecimal } from '../../domain/decimal.ts';
 import { computeHabitStreak, isHabitCompletedForLog } from '../../domain/streak.ts';
-import { DotMatrix14d } from './DotMatrix14d.tsx';
 
 interface NumericHabitCardProps {
   habit: Habit;
@@ -21,13 +19,19 @@ interface NumericHabitCardProps {
   onArchive: () => void;
 }
 
+function formatTargetBadge(target: number, unit: string): string {
+  if (unit === 'hrs') {
+    if (target === 0.5) return '30 min';
+    return target === 1 ? '1 hr' : `${target} hrs`;
+  }
+  return `${target} ${unit}`;
+}
+
 export function NumericHabitCard({
   habit,
-  selectedDate,
   todayKey,
   log,
   habitLogsByDate,
-  allLogsMap,
   freezesSet,
   isFocusing,
   onFocusToggle,
@@ -40,150 +44,148 @@ export function NumericHabitCard({
   const target = log?.targetSnapshot ?? habit.target;
   const done = isHabitCompletedForLog(habit, log);
   const ratio = target > 0 ? Math.min(1, value / target) : 0;
+  const pct = Math.round(ratio * 100);
+  const partial = !done && ratio > 0;
   const streak = computeHabitStreak(habit, habitLogsByDate, freezesSet, todayKey);
-
-  let completedDays = 0;
-  for (const entry of habitLogsByDate.values()) {
-    if (isHabitCompletedForLog(habit, entry)) completedDays += 1;
-  }
-  const cycle = computeStudyCycleStage(habit.id, completedDays);
+  const targetText = formatTargetBadge(target, habit.unit);
 
   return (
     <article
       onMouseEnter={(e) => onInspectRect(e.currentTarget.getBoundingClientRect())}
       onMouseLeave={() => onInspectRect(null)}
-      className={`habit-card-lift rounded-[var(--radius-lg)] border p-4 sm:p-5 ${
+      className={`habit-card-lift group rounded-[var(--radius-md)] border px-4 py-3.5 sm:px-5 sm:py-4 ${
         isFocusing
-          ? 'border-[var(--focus-spark)] bg-[var(--focus-spark-soft)]/35'
+          ? 'border-[var(--focus-spark)]/70 ring-1 ring-[var(--focus-spark)]/30'
           : done
-            ? 'habit-card-done border-[var(--accent-primary)]/70 bg-[var(--accent-soft)]/30'
-            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
+            ? 'habit-card-done border-[var(--accent-primary)]/40'
+            : ''
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-display text-[1.0625rem] font-semibold text-[var(--text-primary)]">
-              {habit.title}
-            </h3>
-            {cycle.hasCycle ? (
-              <span className="tabular rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-0.5 text-[0.8125rem] font-medium text-[var(--text-secondary)]">
-                {cycle.stageLabel}
-              </span>
-            ) : null}
-          </div>
-          {habit.subtitle ? (
-            <p className="text-base leading-relaxed text-[var(--text-secondary)]">{habit.subtitle}</p>
+      {/* Primary Floating Single-Row Strip (Matches Matcha Kyoto Mockup) */}
+      <div className="flex items-center gap-3.5">
+        {/* 3-State Tactile Matcha Checkbox (Empty / Half-Filled / Solid Check) */}
+        <button
+          type="button"
+          onClick={() => onChangeValue(done ? 0 : target)}
+          aria-label={done ? `Reset ${habit.title}` : `Complete ${habit.title}`}
+          aria-pressed={done}
+          className={`interactive-surface relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border-2 ${
+            done
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
+              : partial
+                ? 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--accent-primary)]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-transparent hover:border-[var(--accent-primary)]'
+          }`}
+        >
+          {done ? (
+            <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" />
+          ) : partial ? (
+            <span
+              className="absolute inset-y-0 left-0 w-1/2 bg-[var(--accent-primary)]"
+              aria-hidden="true"
+            />
           ) : null}
-          <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--text-muted)]">
-            <span className="capitalize">{habit.category}</span>
-            <span className="tabular inline-flex items-center gap-1">
-              <Flame className="h-3.5 w-3.5 text-[var(--focus-spark)]" aria-hidden="true" />
-              {streak.current}d streak
+        </button>
+
+        {/* Center Title + Thick Rounded Sage Progress Bar + Percentage */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-1.5">
+              <h3 className="font-display truncate text-[0.98rem] font-semibold text-[var(--text-primary)]">
+                {habit.title}
+              </h3>
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                ({targetText})
+              </span>
+            </div>
+
+            {/* Subtle inline meta & micro-steppers */}
+            <div className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
+              {streak.current > 0 ? (
+                <span className="tabular mr-1 inline-flex items-center gap-0.5 font-semibold text-[var(--focus-spark)]">
+                  <Flame className="h-3 w-3" aria-hidden="true" />
+                  {streak.current}d
+                </span>
+              ) : null}
+
+              <button
+                type="button"
+                onClick={() => onChangeValue(stepDecimal(value, -habit.step, 0, 999))}
+                disabled={value <= 0}
+                aria-label={`Decrease ${habit.title} by ${habit.step} ${habit.unit}`}
+                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35"
+              >
+                <Minus className="h-3 w-3" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onChangeValue(stepDecimal(value, habit.step, 0, 999))}
+                aria-label={`Increase ${habit.title} by ${habit.step} ${habit.unit}`}
+                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                <Plus className="h-3 w-3" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onEdit}
+                aria-label={`Edit ${habit.title}`}
+                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] opacity-75 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] hover:opacity-100"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onArchive}
+                aria-label={`Archive ${habit.title}`}
+                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] opacity-75 hover:bg-[var(--bg-subtle)] hover:text-[var(--danger-primary)] hover:opacity-100"
+              >
+                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-2.5 flex items-center gap-3">
+            <div
+              className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+              aria-hidden="true"
+            >
+              <div
+                className={`progress-fill h-full w-full rounded-full ${
+                  isFocusing ? 'bg-[var(--focus-spark)]' : 'bg-[var(--accent-primary)]'
+                }`}
+                style={{ transform: `scaleX(${ratio})` }}
+              />
+            </div>
+            <span className="tabular w-10 shrink-0 text-right text-xs font-semibold text-[var(--text-muted)]">
+              {pct}%
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label={`Edit ${habit.title}`}
-            className="interactive-surface inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-          >
-            <Pencil className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={onArchive}
-            aria-label={`Archive ${habit.title}`}
-            className="interactive-surface inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--danger-primary)]"
-          >
-            <Archive className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="tabular text-base font-semibold text-[var(--text-primary)]">
-          {value}{' '}
-          <span className="font-normal text-[var(--text-muted)]">
-            / {target} {habit.unit}
-            {target === 0.5 && habit.unit === 'hrs' ? ' (30 min)' : ''}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onFocusToggle}
-            aria-pressed={isFocusing}
-            aria-label={isFocusing ? `Pause focus on ${habit.title}` : `Focus on ${habit.title}`}
-            className={`interactive-surface hover-glow-focus inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold ${
-              isFocusing
-                ? 'border-[var(--focus-spark)] bg-[var(--focus-spark)] text-[var(--text-on-accent)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--focus-spark)]/60 hover:text-[var(--text-primary)]'
-            }`}
-          >
-            {isFocusing ? (
-              <Pause className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Play className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span>{isFocusing ? 'Focusing' : 'Focus'}</span>
-          </button>
-
-          <button
-            type="button"
-            aria-label={`Decrease ${habit.title} by ${habit.step} ${habit.unit}`}
-            onClick={() => onChangeValue(stepDecimal(value, -habit.step, 0, 999))}
-            className="interactive-surface inline-flex h-[42px] w-[42px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
-          >
-            <Minus className="h-4 w-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            aria-label={`Increase ${habit.title} by ${habit.step} ${habit.unit}`}
-            onClick={() => onChangeValue(stepDecimal(value, habit.step, 0, 999))}
-            className="interactive-surface inline-flex h-[42px] w-[42px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onChangeValue(done ? 0 : target)}
-            aria-label={done ? `Reset ${habit.title}` : `Complete ${habit.title}`}
-            className={`interactive-surface hover-glow-accent inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${
-              done
-                ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)]'
-                : 'border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]/60 hover:bg-[var(--bg-subtle)]'
-            }`}
-          >
-            <Check className="h-4 w-4" aria-hidden="true" />
-            <span>{done ? 'Done' : 'Complete'}</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]" aria-hidden="true">
-        <div
-          className="progress-fill h-full w-full rounded-full bg-[var(--accent-primary)]"
-          style={{ transform: `scaleX(${ratio})` }}
-        />
-      </div>
-
-      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]/70 pt-2.5">
-        <DotMatrix14d
-          habit={habit}
-          anchorDateKey={selectedDate}
-          logsByDate={allLogsMap}
-          freezesSet={freezesSet}
-        />
-        <span className="tabular text-sm font-semibold text-[var(--text-muted)]">
-          {Math.round(ratio * 100)}%
-        </span>
+        {/* Clean Floating Focus Button */}
+        <button
+          type="button"
+          onClick={onFocusToggle}
+          aria-pressed={isFocusing}
+          aria-label={isFocusing ? `Pause focus on ${habit.title}` : `Focus on ${habit.title}`}
+          className={`interactive-surface inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] border px-4 text-sm font-semibold ${
+            isFocusing
+              ? 'border-[var(--focus-spark)] bg-[var(--focus-spark)] text-[var(--text-on-accent)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs hover:border-[var(--border-strong)] hover:bg-[var(--bg-canvas)]'
+          }`}
+        >
+          {isFocusing ? (
+            <>
+              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Pause</span>
+            </>
+          ) : (
+            <span>Focus</span>
+          )}
+        </button>
       </div>
     </article>
   );

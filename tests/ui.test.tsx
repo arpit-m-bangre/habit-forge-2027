@@ -72,7 +72,8 @@ describe('Habit Forge 2027 UI Integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(await screen.findByText(/Stay focused\. Stay calm\. Be consistent\./i)).toBeInTheDocument();
+    expect(await screen.findByText('Daily Study Plan')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Grace Shield \(2\/2 left\)/i })).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: '24 hr' })[0]!);
     expect(await screen.findByText('24 hr Routine & Side Work')).toBeInTheDocument();
@@ -80,6 +81,8 @@ describe('Habit Forge 2027 UI Integration', () => {
     await user.click(screen.getAllByRole('button', { name: '2027 Ledger' })[0]!);
     expect(await screen.findByText('Weekday Consistency')).toBeInTheDocument();
     expect(screen.getByText('Habit Breakdown')).toBeInTheDocument();
+    expect(screen.getByText('2027 Execution Grid')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '2026' })).not.toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: 'Vault & Habits' })[0]!);
     expect(await screen.findByText('Local Data Vault')).toBeInTheDocument();

@@ -13,9 +13,10 @@
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.55;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     touch-action: manipulation;
   }
@@ -24,8 +25,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    line-height: 1.22;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
     text-wrap: balance;
   }
 
@@ -58,12 +59,13 @@
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
+/* Soft geometric tabular digits (Plus Jakarta Sans, zero slashed-zero terminal look) */
 .font-mono,
 .tabular {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -71,6 +73,10 @@
   border-color: var(--border-subtle);
   background-color: var(--bg-surface);
   box-shadow: var(--card-shadow);
+}
+
+.floating-pill-shadow {
+  box-shadow: var(--pill-shadow);
 }
 
 .hero-spotlight {
@@ -98,15 +104,15 @@
 
 @media (min-width: 1024px) {
   .safe-shell {
-    padding-left: max(1.25rem, env(safe-area-inset-left));
-    padding-right: max(1.25rem, env(safe-area-inset-right));
+    padding-left: max(1.75rem, env(safe-area-inset-left));
+    padding-right: max(1.75rem, env(safe-area-inset-right));
     padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
   }
 }
 
 .progress-fill {
   transform-origin: left center;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ring-progress {
@@ -127,6 +133,8 @@
 }
 
 .habit-card-lift {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-surface);
   box-shadow: var(--card-shadow);
   transition:
     background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -135,19 +143,28 @@
     box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.crest-widget {
+  filter: drop-shadow(0 8px 14px rgba(132, 72, 24, 0.22));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .habit-card-lift:hover {
-    transform: translateY(-2px);
+    transform: translateY(-2.5px);
     box-shadow: var(--card-shadow-hover);
     border-color: var(--border-strong);
   }
 
+  .crest-widget:hover {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+
   .hover-glow-accent:hover {
-    box-shadow: 0 8px 24px -6px var(--accent-glow);
+    box-shadow: 0 10px 26px -6px var(--accent-glow);
   }
 
   .hover-glow-focus:hover {
-    box-shadow: 0 8px 24px -6px var(--focus-glow);
+    box-shadow: 0 10px 26px -6px var(--focus-glow);
   }
 }
 
@@ -167,6 +184,68 @@
   }
 }
 
+/* Alive 3D Buddy Animations */
+@keyframes buddy-breathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.012);
+  }
+}
+
+@keyframes buddy-tap-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.96, 1.03);
+  }
+  65% {
+    transform: scale(1.025, 0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Organic double-cadence eye blink over 4.6s */
+@keyframes buddy-eyelid-blink {
+  0%, 88%, 94%, 100% {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+  91% {
+    opacity: 0.98;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes matcha-steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+  }
+  35% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.12);
+  }
+}
+
+@keyframes energy-orb-pulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 8px var(--orb-glow));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 14px var(--orb-glow));
+  }
+}
+
 @keyframes kavi-float {
   0%, 100% {
     transform: translateY(0px);
@@ -177,20 +256,11 @@
 }
 
 @keyframes kavi-blink {
-  0%, 94%, 100% {
+  0%, 92%, 100% {
     transform: scaleY(1);
   }
-  97% {
+  96% {
     transform: scaleY(0.08);
-  }
-}
-
-@keyframes buddy-breathe {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-  }
-  50% {
-    transform: translateY(-2.5px) scale(1.012);
   }
 }
 
@@ -198,8 +268,35 @@
   animation: buddy-breathe 4.4s ease-in-out infinite;
 }
 
+.buddy-tap-pop {
+  animation: buddy-tap-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.buddy-eyelid-blink {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: buddy-eyelid-blink 4.6s ease-in-out infinite;
+}
+
+.buddy-eyelid-resting {
+  opacity: 0.98;
+  transform: scaleY(1);
+}
+
+.matcha-steam-1 {
+  animation: matcha-steam-rise 3.4s ease-in-out infinite;
+}
+
+.matcha-steam-2 {
+  animation: matcha-steam-rise 3.4s ease-in-out 1.4s infinite;
+}
+
+.energy-orb-pulse {
+  animation: energy-orb-pulse 3.6s ease-in-out infinite;
+}
+
 .buddy-focus-ring {
-  box-shadow: 0 0 0 2px var(--focus-spark), 0 12px 28px -10px var(--focus-glow);
+  box-shadow: 0 0 0 2px var(--focus-spark), 0 14px 30px -10px var(--focus-glow);
 }
 
 .kavi-float {
@@ -216,17 +313,24 @@
   .progress-fill,
   .ring-progress,
   .interactive-surface,
-  .habit-card-lift {
+  .habit-card-lift,
+  .crest-widget {
     transition: none;
   }
   .habit-card-done,
   .buddy-breathe,
+  .buddy-tap-pop,
+  .buddy-eyelid-blink,
+  .matcha-steam-1,
+  .matcha-steam-2,
+  .energy-orb-pulse,
   .kavi-float,
   .kavi-blink {
     animation: none;
   }
   .interactive-surface:active:not(:disabled),
-  .habit-card-lift:hover {
+  .habit-card-lift:hover,
+  .crest-widget:hover {
     transform: none;
   }
 }

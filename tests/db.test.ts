@@ -6,6 +6,7 @@ import {
   exportLogsCsv,
   HabitForgeDB,
   importBackupJson,
+  purgePre2027Data,
   restoreHabit,
   saveHabit,
   toggleGraceShield,
@@ -232,5 +233,59 @@ describe('db/database', () => {
 
     const csv = await exportLogsCsv(secondDb);
     expect(csv).toContain('2027-01-04,plan6h_1_sql_unix_elt');
+  });
+
+  it('purges all 2026 logs, freezes, and Energy history while keeping 2027 data and PIN intact', async () => {
+    const testDb = createTestDb();
+    await ensureSeeded(testDb);
+    const habit = (await testDb.habits.get('plan6h_1_sql_unix_elt'))!;
+
+    await upsertDailyLog(habit, '2026-12-28', 1, testDb);
+    await upsertDailyLog(habit, '2026-12-31', 0.5, testDb);
+    await upsertDailyLog(habit, '2027-01-01', 1, testDb);
+    await toggleGraceShield('2026-12-29', 'Old', testDb);
+    await toggleGraceShield('2027-01-05', 'Keep', testDb);
+    await testDb.settings.put({
+      key: 'energy_tracker_v1',
+      value: JSON.stringify({
+        streakStartIso: '2026-12-25T07:00:00.000Z',
+        bestStreakSec: 86400,
+        events: [
+          { id: 'old1', timestampIso: '2026-12-27T10:00:00.000Z', kind: 'urge_surfed' },
+          { id: 'new1', timestampIso: '2027-01-02T10:00:00.000Z', kind: 'urge_surfed' },
+        ],
+        privacyLockEnabled: true,
+        pinHash: 'sample_hash_1234',
+        dailyPledgeDates: ['2026-12-31', '2027-01-01'],
+        dailyStates: { '2026-12-31': 'calm', '2027-01-01': 'steady' },
+      }),
+      updatedAt: '2027-01-02T10:00:00.000Z',
+    });
+
+    const result = await purgePre2027Data(testDb);
+    expect(result.logsRemoved).toBe(2);
+    expect(result.freezesRemoved).toBe(1);
+    expect(result.energyCleaned).toBe(true);
+
+    const remainingLogs = await testDb.dailyLogs.toArray();
+    expect(remainingLogs.map((l) => l.dateKey)).toEqual(['2027-01-01']);
+
+    const remainingFreezes = await testDb.freezes.toArray();
+    expect(remainingFreezes.map((f) => f.dateKey)).toEqual(['2027-01-05']);
+
+    const energyAfter = JSON.parse((await testDb.settings.get('energy_tracker_v1'))!.value) as {
+      streakStartIso: string | null;
+      privacyLockEnabled: boolean;
+      pinHash: string;
+      events: { id: string }[];
+      dailyPledgeDates: string[];
+      dailyStates: Record<string, string>;
+    };
+    expect(energyAfter.streakStartIso).toBeNull();
+    expect(energyAfter.privacyLockEnabled).toBe(true);
+    expect(energyAfter.pinHash).toBe('sample_hash_1234');
+    expect(energyAfter.events.map((e) => e.id)).toEqual(['new1']);
+    expect(energyAfter.dailyPledgeDates).toEqual(['2027-01-01']);
+    expect(energyAfter.dailyStates).toEqual({ '2027-01-01': 'steady' });
   });
 });

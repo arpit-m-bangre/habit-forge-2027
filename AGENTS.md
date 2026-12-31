@@ -4,7 +4,7 @@
 
 ## 1. Project Identity & Live URLs
 
-- **App Name:** Habit Forge 2027 (v5 — Matcha Kyoto Calm & Midnight Forest)
+- **App Name:** Habit Forge 2027 (v6 — Matcha Kyoto Calm Floating Ceramic & Midnight Forest)
 - **Live Web & Installable PWA:** `https://arpit-m-bangre.github.io/habit-forge-2027/`
 - **GitHub Repository:** `https://github.com/arpit-m-bangre/habit-forge-2027` (`main` = source, `gh-pages` = built `dist/`)
 - **Supabase Project ID:** `monvmhzttsetmlgxswin` (`https://monvmhzttsetmlgxswin.supabase.co`, APAC/Mumbai free tier)
@@ -37,9 +37,12 @@
 
 - **Tokens:** Single source of truth in `src/styles/tokens.css` (zero hardcoded `#` hex literals allowed in `src/**/*.ts` or `src/**/*.tsx`).
 - **Fonts (`index.html` + `src/styles/base.css` with metric-matched fallbacks for zero CLS):**
-  - Headings & Hero Numbers: `Outfit` (`500`, `600`, `700`)
-  - Body & UI Controls: `DM Sans` (`400`, `500`, `600`, `700`, **body `>= 16px`**)
-  - Timers, Streaks & Counters: `JetBrains Mono` (`500`, `600`, `tabular-nums`)
+  - Headings, Hero Numbers, Timers & Dates: `Plus Jakarta Sans` (`500`, `600`, `700`, `800`, `tabular-nums`, zero terminal slashed zeroes)
+  - Body & UI Controls: `Inter` (`400`, `500`, `600`, `700`, **body `>= 16px`**)
+- **Tactile 3D Clay Widgets (`src/components/ui/ClayWidgets.tsx`):**
+  - `StreakCrestWidget` (3D terracotta ribbon flame crest), `ShieldCrestWidget` (3D golden Grace Shield crest), `EnergyOrb3D` (glowing 3D emerald orb), and `ClayNavIcon` (3D clay sidebar icons) — `100%` CSS-variable driven (`0` hardcoded hex).
+- **Alive Eye-Blinking Buddies (`src/domain/buddies.ts` + `StudyBuddyPod.tsx`):**
+  - Precision-calibrated SVG eyelid/visor blink overlays mapped to each 3D `.webp` character's exact eye coordinates (`Mochi`, `Taro`, `Pipo`, `Sora`, `Bibo`), serene breathing + rising matcha tea steam + focus lamp halo + tap-squish bounce across all `7` 3D clay buddies, plus live eye-tracking & blinking on `Kavi Sprout` and `Kavi Owl`.
 - **Dual Palettes (`WCAG 2.2 AA` verified):**
   - **Matcha Kyoto Calm Light Default (`#F7F5EE` warm cream canvas, `#F2EFE6` sidebar, `#FFFFFF` cards):** Sage Matcha `#487958` + Terracotta Amber `#C26530` + Kyoto Gold `#9E6614`.
   - **Midnight Forest Dark (`#0D1514` canvas, `#152220` cards):** Seafoam Mint `#4ADE80` + Honey Lantern `#FFB36B` + Gold shield `#FBBF24`.
@@ -74,6 +77,6 @@
    npm test -- --run
    npm run build
    ```
-   Baseline: `7` test files, `49 / 49` passing Vitest tests.
+   Baseline: `7` test files, `50 / 50` passing Vitest tests (strict `2027`-only ledger + pre-`2027` local & cloud purge).
 4. **Safe `gh-pages` deploy:** Always delete any stale local `gh-pages` branch before creating a fresh orphan worktree (`dist/*` + `.nojekyll`) — see [docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md](docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md).
 5. **Do not push/deploy without explicit user approval.**

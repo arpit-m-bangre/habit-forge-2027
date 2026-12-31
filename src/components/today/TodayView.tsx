@@ -116,17 +116,19 @@ export function TodayView() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <ScoreBanner />
-      <DateRibbon />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-[1.75rem] font-extrabold tracking-tight text-[var(--text-primary)] sm:text-[2rem]">
+          Today
+        </h2>
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_328px]">
-        <div className="order-1 space-y-4 lg:order-2 lg:sticky lg:top-7">
-          <StudyBuddyPod />
-          <EnergySideCard />
-        </div>
+      {/* Top-Aligned 2-Column Workspace (Hero + Ribbon + Study Cards | Buddy + Timer + Energy) */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_305px]">
+        <div className="space-y-4">
+          <ScoreBanner />
+          <DateRibbon />
 
-        <div className="order-2 space-y-5 lg:order-1">
           {studyHabits.length === 0 ? (
             <div className="studio-panel rounded-[var(--radius-lg)] border p-6 text-center">
               <p className="text-base text-[var(--text-secondary)]">
@@ -141,7 +143,7 @@ export function TodayView() {
               </button>
             </div>
           ) : (
-            <section aria-label="Scheduled study habits" className="space-y-3.5">
+            <section aria-label="Scheduled study habits" className="space-y-3">
               {studyHabits.map(renderHabitCard)}
             </section>
           )}
@@ -163,6 +165,11 @@ export function TodayView() {
               </div>
             </section>
           ) : null}
+        </div>
+
+        <div className="space-y-4 lg:sticky lg:top-7">
+          <StudyBuddyPod />
+          <EnergySideCard />
         </div>
       </div>
     </div>
