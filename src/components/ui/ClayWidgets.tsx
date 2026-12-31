@@ -10,10 +10,10 @@ export function StreakCrestWidget({ days }: { days: number }) {
 
   return (
     <div
-      className="crest-widget relative inline-flex h-[98px] w-[78px] shrink-0 select-none flex-col items-center justify-center sm:h-[106px] sm:w-[84px]"
+      className="crest-widget relative inline-flex h-[96px] w-[78px] shrink-0 select-none items-center justify-center sm:h-[106px] sm:w-[86px]"
       title={`Active study streak: ${days} day${days === 1 ? '' : 's'}`}
     >
-      <svg viewBox="0 0 84 106" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 86 106" className="h-full w-full" aria-hidden="true">
         <defs>
           <linearGradient id={bodyGrad} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="var(--crest-streak-top)" />
@@ -28,39 +28,47 @@ export function StreakCrestWidget({ days }: { days: number }) {
 
         {/* Outer tactile 3D ribbon crest */}
         <path
-          d="M14 6 H70 C75.5 6 79 9.5 79 15 V70 C79 78 74 84 67 88 L42 101 L17 88 C10 84 5 78 5 70 V15 C5 9.5 8.5 6 14 6 Z"
+          d="M14 5 H72 C77.5 5 81 8.5 81 14 V71 C81 79 76 85 69 89 L43 102 L17 89 C10 85 5 79 5 71 V14 C5 8.5 8.5 5 14 5 Z"
           fill={`url(#${bodyGrad})`}
           stroke="var(--crest-streak-rim)"
           strokeWidth="2.2"
         />
         {/* Inner embossed matte frame */}
         <path
-          d="M17 11 H67 C71 11 74 13.8 74 18 V69 C74 75 70 79.8 64.5 83 L42 94.8 L19.5 83 C14 79.8 10 75 10 69 V18 C10 13.8 13 11 17 11 Z"
+          d="M17 10 H69 C73 10 76 12.8 76 17 V70 C76 76 72 80.8 66.5 84 L43 96 L19.5 84 C14 80.8 10 76 10 70 V17 C10 12.8 13 10 17 10 Z"
           fill="none"
           stroke="var(--crest-streak-rim)"
           strokeWidth="1.2"
           opacity="0.58"
         />
         {/* Soft top highlight */}
-        <ellipse cx="42" cy="18" rx="22" ry="6" fill="var(--clay-cream)" opacity="0.16" />
+        <ellipse cx="43" cy="17" rx="22" ry="5.5" fill="var(--clay-cream)" opacity="0.16" />
 
         {/* Cute 3D sculpted Flame */}
         <path
-          d="M42.5 22 C42.5 22 54 31 54 42.5 C54 49.5 48.8 54.5 42 54.5 C35.2 54.5 30 49.5 30 42.5 C30 37.2 33 32.8 35.5 30.2 C35.2 33.8 36.8 35.8 38.6 35.8 C37.8 31 39.8 25.5 42.5 22 Z"
+          d="M43.5 19 C43.5 19 54.5 27.5 54.5 38.5 C54.5 45.2 49.5 50 43 50 C36.5 50 31.5 45.2 31.5 38.5 C31.5 33.4 34.4 29.2 36.8 26.8 C36.5 30.2 38 32 39.7 32 C39 27.5 40.9 22.3 43.5 19 Z"
           fill={`url(#${flameGrad})`}
         />
         <path
-          d="M42 36.5 C42 36.5 47.2 40.8 47.2 46 C47.2 49.4 44.8 51.8 42 51.8 C39.2 51.8 36.8 49.4 36.8 46 C36.8 42.4 39.4 38.8 42 36.5 Z"
+          d="M43 33 C43 33 48 37 48 42 C48 45.2 45.7 47.4 43 47.4 C40.3 47.4 38 45.2 38 42 C38 38.6 40.5 35.2 43 33 Z"
           fill="var(--clay-cream)"
           opacity="0.72"
         />
-      </svg>
 
-      <div className="relative z-10 mt-10 flex flex-col items-center leading-none">
-        <span className="font-display tabular text-[1.15rem] font-extrabold text-[var(--clay-cream)] drop-shadow-xs">
+        {/* SVG-locked label (never overflows on any Android DPI or font scale) */}
+        <text
+          x="43"
+          y="74"
+          textAnchor="middle"
+          fill="var(--clay-cream)"
+          fontFamily="var(--font-display)"
+          fontSize="19"
+          fontWeight="800"
+        >
           {days}d
-        </span>
-      </div>
+        </text>
+      </svg>
+      <span className="sr-only">{days}d streak</span>
     </div>
   );
 }
@@ -93,11 +101,11 @@ export function ShieldCrestWidget({
           ? `Shield Active — Grace Shield (${remaining}/${max} left)`
           : `Grace Shield (${remaining}/${max} left)`
       }
-      className={`crest-widget interactive-surface relative inline-flex h-[98px] w-[78px] shrink-0 select-none flex-col items-center justify-center rounded-[18px] sm:h-[106px] sm:w-[84px] ${
+      className={`crest-widget interactive-surface relative inline-flex h-[96px] w-[78px] shrink-0 select-none items-center justify-center rounded-[18px] sm:h-[106px] sm:w-[86px] ${
         active ? 'ring-2 ring-[var(--shield-primary)] ring-offset-2 ring-offset-[var(--bg-surface)]' : ''
       }`}
     >
-      <svg viewBox="0 0 84 106" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 86 106" className="h-full w-full" aria-hidden="true">
         <defs>
           <linearGradient id={bodyGrad} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="var(--crest-shield-top)" />
@@ -112,44 +120,60 @@ export function ShieldCrestWidget({
 
         {/* Outer tactile 3D golden ribbon crest */}
         <path
-          d="M14 6 H70 C75.5 6 79 9.5 79 15 V70 C79 78 74 84 67 88 L42 101 L17 88 C10 84 5 78 5 70 V15 C5 9.5 8.5 6 14 6 Z"
+          d="M14 5 H72 C77.5 5 81 8.5 81 14 V71 C81 79 76 85 69 89 L43 102 L17 89 C10 85 5 79 5 71 V14 C5 8.5 8.5 5 14 5 Z"
           fill={`url(#${bodyGrad})`}
           stroke="var(--crest-shield-rim)"
           strokeWidth="2.2"
         />
         {/* Inner embossed matte frame */}
         <path
-          d="M17 11 H67 C71 11 74 13.8 74 18 V69 C74 75 70 79.8 64.5 83 L42 94.8 L19.5 83 C14 79.8 10 75 10 69 V18 C10 13.8 13 11 17 11 Z"
+          d="M17 10 H69 C73 10 76 12.8 76 17 V70 C76 76 72 80.8 66.5 84 L43 96 L19.5 84 C14 80.8 10 76 10 70 V17 C10 12.8 13 10 17 10 Z"
           fill="none"
           stroke="var(--crest-shield-rim)"
           strokeWidth="1.2"
           opacity="0.65"
         />
         {/* Soft specular sheen */}
-        <ellipse cx="42" cy="18" rx="22" ry="6" fill="var(--clay-cream)" opacity="0.22" />
+        <ellipse cx="43" cy="17" rx="22" ry="5.5" fill="var(--clay-cream)" opacity="0.22" />
 
         {/* Cute 3D Mini Shield Emblem */}
         <path
-          d="M42 22 L54 26.5 V37 C54 44.5 48.6 50.2 42 52.5 C35.4 50.2 30 44.5 30 37 V26.5 L42 22 Z"
+          d="M43 19 L54.5 23.2 V33.2 C54.5 40.3 49.4 45.8 43 48 C36.6 45.8 31.5 40.3 31.5 33.2 V23.2 L43 19 Z"
           fill={`url(#${emblemGrad})`}
           stroke="var(--crest-shield-rim)"
           strokeWidth="1.4"
         />
         <path
-          d="M42 25.5 V49 C37.2 47 33.4 42.5 33.4 37 V28.6 L42 25.5 Z"
+          d="M43 22.2 V44.8 C38.4 42.9 34.8 38.6 34.8 33.2 V25.2 L43 22.2 Z"
           fill="var(--clay-cream)"
           opacity="0.26"
         />
-      </svg>
 
-      <div className="relative z-10 mt-10 flex flex-col items-center leading-tight text-[var(--crest-shield-ink)]">
-        <span className="font-display tabular text-[1.05rem] font-extrabold">
+        {/* SVG-locked fraction & label (always centered inside inner shield rim) */}
+        <text
+          x="43"
+          y="67"
+          textAnchor="middle"
+          fill="var(--crest-shield-ink)"
+          fontFamily="var(--font-display)"
+          fontSize="16.5"
+          fontWeight="800"
+        >
           {remaining}/{max}
-        </span>
-        <span className="text-[0.66rem] font-bold tracking-tight opacity-90">
+        </text>
+        <text
+          x="43"
+          y="80"
+          textAnchor="middle"
+          fill="var(--crest-shield-ink)"
+          fontFamily="var(--font-display)"
+          fontSize="10"
+          fontWeight="700"
+          opacity="0.92"
+        >
           {active ? 'Active' : 'Shields'}
-        </span>
-      </div>
+        </text>
+      </svg>
     </button>
   );
 }

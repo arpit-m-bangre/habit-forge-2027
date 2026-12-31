@@ -15,6 +15,7 @@ interface NumericHabitCardProps {
   onFocusToggle: () => void;
   onInspectRect: (rect: DOMRect | null) => void;
   onChangeValue: (nextValue: number) => void;
+  onStepValue?: (delta: number) => void;
   onEdit: () => void;
   onArchive: () => void;
 }
@@ -37,6 +38,7 @@ export function NumericHabitCard({
   onFocusToggle,
   onInspectRect,
   onChangeValue,
+  onStepValue,
   onEdit,
   onArchive,
 }: NumericHabitCardProps) {
@@ -48,6 +50,14 @@ export function NumericHabitCard({
   const partial = !done && ratio > 0;
   const streak = computeHabitStreak(habit, habitLogsByDate, freezesSet, todayKey);
   const targetText = formatTargetBadge(target, habit.unit);
+
+  const handleStep = (delta: number) => {
+    if (onStepValue) {
+      onStepValue(delta);
+    } else {
+      onChangeValue(stepDecimal(value, delta, 0, 999));
+    }
+  };
 
   return (
     <article
@@ -61,9 +71,8 @@ export function NumericHabitCard({
             : ''
       }`}
     >
-      {/* Primary Floating Single-Row Strip (Matches Matcha Kyoto Mockup) */}
-      <div className="flex items-center gap-3.5">
-        {/* 3-State Tactile Matcha Checkbox (Empty / Half-Filled / Solid Check) */}
+      {/* Top Row: Checkbox + Title + Focus Pill (Ultra-clean on 393px Mobile & Desktop) */}
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => onChangeValue(done ? 0 : target)}
@@ -87,91 +96,23 @@ export function NumericHabitCard({
           ) : null}
         </button>
 
-        {/* Center Title + Thick Rounded Sage Progress Bar + Percentage */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-1.5">
-              <h3 className="font-display truncate text-[0.98rem] font-semibold text-[var(--text-primary)]">
-                {habit.title}
-              </h3>
-              <span className="text-xs font-medium text-[var(--text-muted)]">
-                ({targetText})
-              </span>
-            </div>
-
-            {/* Subtle inline meta & micro-steppers */}
-            <div className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
-              {streak.current > 0 ? (
-                <span className="tabular mr-1 inline-flex items-center gap-0.5 font-semibold text-[var(--focus-spark)]">
-                  <Flame className="h-3 w-3" aria-hidden="true" />
-                  {streak.current}d
-                </span>
-              ) : null}
-
-              <button
-                type="button"
-                onClick={() => onChangeValue(stepDecimal(value, -habit.step, 0, 999))}
-                disabled={value <= 0}
-                aria-label={`Decrease ${habit.title} by ${habit.step} ${habit.unit}`}
-                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35"
-              >
-                <Minus className="h-3 w-3" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onChangeValue(stepDecimal(value, habit.step, 0, 999))}
-                aria-label={`Increase ${habit.title} by ${habit.step} ${habit.unit}`}
-                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-              >
-                <Plus className="h-3 w-3" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onEdit}
-                aria-label={`Edit ${habit.title}`}
-                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] opacity-75 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] hover:opacity-100"
-              >
-                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onArchive}
-                aria-label={`Archive ${habit.title}`}
-                className="interactive-surface inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] opacity-75 hover:bg-[var(--bg-subtle)] hover:text-[var(--danger-primary)] hover:opacity-100"
-              >
-                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-2.5 flex items-center gap-3">
-            <div
-              className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]"
-              aria-hidden="true"
-            >
-              <div
-                className={`progress-fill h-full w-full rounded-full ${
-                  isFocusing ? 'bg-[var(--focus-spark)]' : 'bg-[var(--accent-primary)]'
-                }`}
-                style={{ transform: `scaleX(${ratio})` }}
-              />
-            </div>
-            <span className="tabular w-10 shrink-0 text-right text-xs font-semibold text-[var(--text-muted)]">
-              {pct}%
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <h3 className="font-display text-[0.96rem] font-semibold leading-snug text-[var(--text-primary)] sm:text-[1rem]">
+              {habit.title}
+            </h3>
+            <span className="shrink-0 text-xs font-medium text-[var(--text-muted)]">
+              ({targetText})
             </span>
           </div>
         </div>
 
-        {/* Clean Floating Focus Button */}
         <button
           type="button"
           onClick={onFocusToggle}
           aria-pressed={isFocusing}
           aria-label={isFocusing ? `Pause focus on ${habit.title}` : `Focus on ${habit.title}`}
-          className={`interactive-surface inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] border px-4 text-sm font-semibold ${
+          className={`interactive-surface inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] border px-3.5 text-sm font-semibold sm:min-h-[38px] sm:px-4 ${
             isFocusing
               ? 'border-[var(--focus-spark)] bg-[var(--focus-spark)] text-[var(--text-on-accent)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs hover:border-[var(--border-strong)] hover:bg-[var(--bg-canvas)]'
@@ -186,6 +127,79 @@ export function NumericHabitCard({
             <span>Focus</span>
           )}
         </button>
+      </div>
+
+      {/* Progress Row + Clean Steppers & Micro Actions */}
+      <div className="mt-3 pl-10">
+        <div className="flex items-center gap-3">
+          <div
+            className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+            aria-hidden="true"
+          >
+            <div
+              className={`progress-fill h-full w-full rounded-full ${
+                isFocusing ? 'bg-[var(--focus-spark)]' : 'bg-[var(--accent-primary)]'
+              }`}
+              style={{ transform: `scaleX(${ratio})` }}
+            />
+          </div>
+          <span className="tabular w-10 shrink-0 text-right text-xs font-semibold text-[var(--text-muted)]">
+            {pct}%
+          </span>
+        </div>
+
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span className="tabular font-semibold text-[var(--text-secondary)]">
+              {value} / {target} {habit.unit}
+            </span>
+            {streak.current > 0 ? (
+              <span className="tabular inline-flex items-center gap-0.5 rounded-full bg-[var(--focus-spark-soft)] px-2 py-0.5 font-semibold text-[var(--focus-spark)]">
+                <Flame className="h-3 w-3" aria-hidden="true" />
+                {streak.current}d
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleStep(-habit.step)}
+              disabled={value <= 0}
+              aria-label={`Decrease ${habit.title} by ${habit.step} ${habit.unit}`}
+              className="interactive-surface inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35"
+            >
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStep(habit.step)}
+              aria-label={`Increase ${habit.title} by ${habit.step} ${habit.unit}`}
+              className="interactive-surface inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label={`Edit ${habit.title}`}
+              className="interactive-surface inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] opacity-80 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] hover:opacity-100"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onArchive}
+              aria-label={`Archive ${habit.title}`}
+              className="interactive-surface inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] opacity-80 hover:bg-[var(--bg-subtle)] hover:text-[var(--danger-primary)] hover:opacity-100"
+            >
+              <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     </article>
   );

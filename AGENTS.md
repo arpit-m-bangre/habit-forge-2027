@@ -77,6 +77,6 @@
    npm test -- --run
    npm run build
    ```
-   Baseline: `7` test files, `51 / 51` passing Vitest tests (unconditional device-local + cloud pre-`2027` purge + instant SW update reload).
+   Baseline: `7` test files, `52 / 52` passing Vitest tests (atomic `+`/`-` transactions, LWW sync anti-rollback guard, SVG-locked 3D crests, strict `2027-01-01` calendar floor).
 4. **Safe `gh-pages` deploy:** Always delete any stale local `gh-pages` branch before creating a fresh orphan worktree (`dist/*` + `.nojekyll`) — see [docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md](docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md).
 5. **Do not push/deploy without explicit user approval.**

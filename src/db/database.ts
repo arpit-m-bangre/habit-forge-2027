@@ -290,6 +290,37 @@ export async function upsertDailyLog(
   return log;
 }
 
+/**
+ * Atomic transactional increment/decrement so rapid mobile/desktop taps never race or lose steps.
+ */
+export async function adjustDailyLogValue(
+  habit: Habit,
+  dateKey: string,
+  delta: number,
+  targetDb: HabitForgeDB = db,
+): Promise<{ prev: number; saved: DailyLog }> {
+  return targetDb.transaction('rw', targetDb.dailyLogs, async () => {
+    const id = `${dateKey}:${habit.id}`;
+    const existing = await targetDb.dailyLogs.get(id);
+    const prev = existing?.value ?? 0;
+    const nextValue = Math.max(0, Math.min(999, roundDecimal(prev + delta, 2)));
+    const targetSnapshot = existing?.targetSnapshot ?? habit.target;
+    const completed = habit.kind === 'metric' ? nextValue > 0 : nextValue >= targetSnapshot;
+
+    const saved: DailyLog = {
+      id,
+      dateKey,
+      habitId: habit.id,
+      value: nextValue,
+      targetSnapshot,
+      completed,
+      updatedAt: new Date().toISOString(),
+    };
+    await targetDb.dailyLogs.put(saved);
+    return { prev, saved };
+  });
+}
+
 export async function toggleGraceShield(
   dateKey: string,
   reason = 'Protected recovery day',

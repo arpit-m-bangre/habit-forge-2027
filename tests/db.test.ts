@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  adjustDailyLogValue,
   archiveHabit,
   ensureSeeded,
   exportBackupJson,
@@ -303,5 +304,21 @@ describe('db/database', () => {
     await ensureSeeded(mobileDb);
     const remaining = await mobileDb.dailyLogs.toArray();
     expect(remaining).toHaveLength(0);
+  });
+
+  it('handles rapid concurrent + step taps atomically without losing increments or rolling back', async () => {
+    const testDb = createTestDb();
+    await ensureSeeded(testDb);
+    const habit = (await testDb.habits.get('plan6h_1_sql_unix_elt'))!;
+
+    await Promise.all([
+      adjustDailyLogValue(habit, '2027-01-01', 0.5, testDb),
+      adjustDailyLogValue(habit, '2027-01-01', 0.5, testDb),
+      adjustDailyLogValue(habit, '2027-01-01', 0.5, testDb),
+    ]);
+
+    const finalLog = await testDb.dailyLogs.get('2027-01-01:plan6h_1_sql_unix_elt');
+    expect(finalLog?.value).toBe(1.5);
+    expect(finalLog?.completed).toBe(true);
   });
 });

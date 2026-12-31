@@ -96,6 +96,7 @@ export function Routine24hView() {
           )
         }
         onChangeValue={(val) => void actions.logHabitValue(habit, selectedDate, val)}
+        onStepValue={(delta) => void actions.stepHabitValue(habit, selectedDate, delta)}
         onEdit={() => openEditModal(habit)}
         onArchive={() => void actions.archiveWithUndo(habit)}
       />

@@ -72,17 +72,22 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
 
   const syncingRef = useRef(false);
+  const pendingSyncRef = useRef(false);
   const debounceTimerRef = useRef<number | null>(null);
   const realtimeTimerRef = useRef<number | null>(null);
 
   const runSync = useCallback(async (activeClient: SupabaseClient, activeUser: User) => {
-    if (syncingRef.current) return;
+    if (syncingRef.current) {
+      pendingSyncRef.current = true;
+      return;
+    }
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setStatus('offline');
       return;
     }
 
     syncingRef.current = true;
+    pendingSyncRef.current = false;
     setStatus('syncing');
     setErrorMessage(null);
     try {
@@ -94,6 +99,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       setErrorMessage(err instanceof Error ? err.message : 'Cloud sync failed.');
     } finally {
       syncingRef.current = false;
+      if (pendingSyncRef.current) {
+        pendingSyncRef.current = false;
+        window.setTimeout(() => {
+          void runSync(activeClient, activeUser);
+        }, 120);
+      }
     }
   }, []);
 

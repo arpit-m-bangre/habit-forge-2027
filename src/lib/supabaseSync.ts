@@ -342,7 +342,8 @@ export async function syncWithSupabase(
     }
   }
 
-  // 1. Write newer remote rows into local IndexedDB atomically
+  // 1. Write newer remote rows into local IndexedDB atomically, re-checking latest local updatedAt
+  // inside the transaction so an in-flight network sync can NEVER roll back a newer local tap.
   await targetDb.transaction(
     'rw',
     targetDb.habits,
@@ -350,10 +351,30 @@ export async function syncWithSupabase(
     targetDb.freezes,
     targetDb.settings,
     async () => {
-      if (habitsMerge.toWriteLocal.length > 0) await targetDb.habits.bulkPut(habitsMerge.toWriteLocal);
-      if (logsMerge.toWriteLocal.length > 0) await targetDb.dailyLogs.bulkPut(logsMerge.toWriteLocal);
-      if (freezesMerge.toWriteLocal.length > 0) await targetDb.freezes.bulkPut(freezesMerge.toWriteLocal);
-      if (settingsMerge.toWriteLocal.length > 0) await targetDb.settings.bulkPut(settingsMerge.toWriteLocal);
+      for (const h of habitsMerge.toWriteLocal) {
+        const cur = await targetDb.habits.get(h.id);
+        if (!cur || toEpochMs(h.updatedAt) > toEpochMs(cur.updatedAt)) {
+          await targetDb.habits.put(h);
+        }
+      }
+      for (const l of logsMerge.toWriteLocal) {
+        const cur = await targetDb.dailyLogs.get(l.id);
+        if (!cur || toEpochMs(l.updatedAt) > toEpochMs(cur.updatedAt)) {
+          await targetDb.dailyLogs.put(l);
+        }
+      }
+      for (const f of freezesMerge.toWriteLocal) {
+        const cur = await targetDb.freezes.get(f.dateKey);
+        if (!cur || toEpochMs(f.updatedAt) > toEpochMs(cur.updatedAt)) {
+          await targetDb.freezes.put(f);
+        }
+      }
+      for (const s of settingsMerge.toWriteLocal) {
+        const cur = await targetDb.settings.get(s.key);
+        if (!cur || toEpochMs(s.updatedAt) > toEpochMs(cur.updatedAt)) {
+          await targetDb.settings.put(s);
+        }
+      }
     },
   );
 

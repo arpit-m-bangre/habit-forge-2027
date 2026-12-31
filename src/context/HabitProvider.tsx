@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  adjustDailyLogValue,
   archiveHabit,
   db,
   deleteHabitPermanently,
@@ -89,6 +90,7 @@ interface HabitContextValue {
   setGazeTarget: (pt: { x: number; y: number } | null) => void;
   actions: {
     logHabitValue: (habit: Habit, dateKey: string, nextValue: number) => Promise<void>;
+    stepHabitValue: (habit: Habit, dateKey: string, delta: number) => Promise<void>;
     toggleBooleanHabit: (habit: Habit, dateKey: string) => Promise<void>;
     selectPreset: (preset: PresetKey) => Promise<void>;
     toggleShield: (dateKey: string) => Promise<void>;
@@ -331,16 +333,31 @@ export function HabitProvider({ children }: { children: ReactNode }) {
 
   const logHabitValue = useCallback(
     async (habit: Habit, dateKey: string, nextValue: number) => {
-      const prev = logsByDateAndHabit.get(`${dateKey}:${habit.id}`)?.value ?? 0;
-      const saved = await upsertDailyLog(habit, dateKey, nextValue, db);
+      const safeDate = clampTo2027(dateKey);
+      const prev = logsByDateAndHabit.get(`${safeDate}:${habit.id}`)?.value ?? 0;
+      const saved = await upsertDailyLog(habit, safeDate, nextValue, db);
       scheduleSync();
-      if (saved.completed && nextValue > prev) {
+      if (saved.completed && saved.value > prev) {
         setRecentCheerMessage(`${habit.title} completed — crisp execution!`);
-      } else if (nextValue > prev) {
-        setRecentCheerMessage(`Logged ${nextValue} ${habit.unit} on ${habit.title}.`);
+      } else if (saved.value > prev) {
+        setRecentCheerMessage(`Logged ${saved.value} ${habit.unit} on ${habit.title}.`);
       }
     },
     [logsByDateAndHabit, scheduleSync],
+  );
+
+  const stepHabitValue = useCallback(
+    async (habit: Habit, dateKey: string, delta: number) => {
+      const safeDate = clampTo2027(dateKey);
+      const { prev, saved } = await adjustDailyLogValue(habit, safeDate, delta, db);
+      scheduleSync();
+      if (saved.completed && saved.value > prev) {
+        setRecentCheerMessage(`${habit.title} completed — crisp execution!`);
+      } else if (saved.value > prev) {
+        setRecentCheerMessage(`Logged ${saved.value} ${habit.unit} on ${habit.title}.`);
+      }
+    },
+    [scheduleSync],
   );
 
   const toggleBooleanHabit = useCallback(
@@ -538,6 +555,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       setGazeTarget,
       actions: {
         logHabitValue,
+        stepHabitValue,
         toggleBooleanHabit,
         selectPreset,
         toggleShield,
@@ -581,6 +599,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       recentCheerMessage,
       gazeTarget,
       logHabitValue,
+      stepHabitValue,
       toggleBooleanHabit,
       selectPreset,
       toggleShield,
