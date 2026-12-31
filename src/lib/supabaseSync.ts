@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
   isDateIn2027OrLater,
   LEDGER_MIN_DATE_KEY,
+  purgePre2027Data,
   sanitizeEnergyFor2027,
   type HabitForgeDB,
 } from '../db/database.ts';
@@ -274,15 +275,11 @@ export async function syncWithSupabase(
 ): Promise<SyncSummary> {
   const nowIso = new Date().toISOString();
 
-  // Permanently purge pre-2027 (2026 and earlier) rows from cloud tables so they never resurrect
+  // 0. Always clean device-local & cloud pre-2027 rows so mobile/desktop never resurrect 2026 data
+  await purgePre2027Data(targetDb);
   await Promise.all([
     client.from('hf_daily_logs').delete().eq('user_id', userId).lt('date_key', LEDGER_MIN_DATE_KEY),
-    client
-      .from('hf_freezes')
-      .update({ deleted_at: nowIso, updated_at: nowIso })
-      .eq('user_id', userId)
-      .lt('date_key', LEDGER_MIN_DATE_KEY)
-      .is('deleted_at', null),
+    client.from('hf_freezes').delete().eq('user_id', userId).lt('date_key', LEDGER_MIN_DATE_KEY),
   ]);
 
   const [
@@ -320,18 +317,30 @@ export async function syncWithSupabase(
   const remoteFreezes = ((remFreezesRes.data ?? []) as RemoteFreezeRow[])
     .map(freezeFromRemote)
     .filter((f) => isDateIn2027OrLater(f.dateKey));
+  let remoteEnergyWasSanitized = false;
   const remoteSettings = ((remSettingsRes.data ?? []) as RemoteSettingRow[])
     .map(settingFromRemote)
     .map((s) => {
       if (s.key !== ENERGY_SETTING_KEY) return s;
       const sanitized = sanitizeEnergyFor2027(s.value);
-      return sanitized.changed ? { ...s, value: sanitized.value, updatedAt: nowIso } : s;
+      if (sanitized.changed) {
+        remoteEnergyWasSanitized = true;
+        return { ...s, value: sanitized.value, updatedAt: nowIso };
+      }
+      return s;
     });
 
   const habitsMerge = mergeByUpdatedAt(localHabits, remoteHabits, (h) => h.id);
   const logsMerge = mergeByUpdatedAt(localLogs, remoteLogs, (l) => l.id);
   const freezesMerge = mergeByUpdatedAt(localFreezes, remoteFreezes, (f) => f.dateKey);
   const settingsMerge = mergeByUpdatedAt(localSettings, remoteSettings, (s) => s.key);
+
+  if (remoteEnergyWasSanitized) {
+    const cleanEnergy = remoteSettings.find((s) => s.key === ENERGY_SETTING_KEY);
+    if (cleanEnergy && !settingsMerge.toPushRemote.some((s) => s.key === ENERGY_SETTING_KEY)) {
+      settingsMerge.toPushRemote.push(cleanEnergy);
+    }
+  }
 
   // 1. Write newer remote rows into local IndexedDB atomically
   await targetDb.transaction(

@@ -120,12 +120,6 @@ export async function purgePre2027Data(
           energyCleaned = true;
         }
       }
-
-      await targetDb.settings.put({
-        key: 'purged_pre_2027_v1',
-        value: 'true',
-        updatedAt: nowIso,
-      });
     },
   );
 
@@ -163,12 +157,9 @@ export async function ensureSeeded(
   targetDb: HabitForgeDB = db,
   initialPreset: PresetKey = 'daily_6h',
 ): Promise<void> {
-  let needsPre2027Purge = false;
   await targetDb.transaction('rw', targetDb.habits, targetDb.settings, async () => {
     const seededV3 = await targetDb.settings.get('seeded_v3');
     const seededV4 = await targetDb.settings.get('seeded_v4');
-    const purgedPre2027 = await targetDb.settings.get('purged_pre_2027_v1');
-    needsPre2027Purge = purgedPre2027?.value !== 'true';
     if (seededV3?.value === 'true' && seededV4?.value === 'true') {
       return;
     }
@@ -234,9 +225,8 @@ export async function ensureSeeded(
     }
   });
 
-  if (needsPre2027Purge) {
-    await purgePre2027Data(targetDb);
-  }
+  // Always enforce device-local pre-2027 cleanup on boot (never skipped by cloud-synced flags)
+  await purgePre2027Data(targetDb);
 }
 
 export async function switchPresetMode(

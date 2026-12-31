@@ -45,7 +45,7 @@
   - Precision-calibrated SVG eyelid/visor blink overlays mapped to each 3D `.webp` character's exact eye coordinates (`Mochi`, `Taro`, `Pipo`, `Sora`, `Bibo`), serene breathing + rising matcha tea steam + focus lamp halo + tap-squish bounce across all `7` 3D clay buddies, plus live eye-tracking & blinking on `Kavi Sprout` and `Kavi Owl`.
 - **Dual Palettes (`WCAG 2.2 AA` verified):**
   - **Matcha Kyoto Calm Light Default (`#F7F5EE` warm cream canvas, `#F2EFE6` sidebar, `#FFFFFF` cards):** Sage Matcha `#487958` + Terracotta Amber `#C26530` + Kyoto Gold `#9E6614`.
-  - **Midnight Forest Dark (`#0D1514` canvas, `#152220` cards):** Seafoam Mint `#4ADE80` + Honey Lantern `#FFB36B` + Gold shield `#FBBF24`.
+  - **Kyoto Night Dark (`#111614` warm obsidian canvas, `#1C2420` elevated dark ceramic cards):** Refined Kyoto Sage-Jade `#6BB88B` + Brushed Copper `#E5945C` + Champagne Gold `#E6BC5B` (zero harsh neon glare).
 - **Effects & Mobile UX:** Hover lift & ambient glow (`@media (hover: hover)`), mobile tactile press (`active:scale-[0.96]`), gentle 3D buddy breathing & focus ring glow, `prefers-reduced-motion: reduce` support, desktop left sidebar, and balanced **5-tab floating bottom pill dock** (`Today` • `24 hr` • `Ledger` • `Energy` • `Vault`) for Xiaomi 11 Lite NE 5G.
 
 ## 4. Local-First + Supabase Realtime Sync
@@ -77,6 +77,6 @@
    npm test -- --run
    npm run build
    ```
-   Baseline: `7` test files, `50 / 50` passing Vitest tests (strict `2027`-only ledger + pre-`2027` local & cloud purge).
+   Baseline: `7` test files, `51 / 51` passing Vitest tests (unconditional device-local + cloud pre-`2027` purge + instant SW update reload).
 4. **Safe `gh-pages` deploy:** Always delete any stale local `gh-pages` branch before creating a fresh orphan worktree (`dist/*` + `.nojekyll`) — see [docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md](docs/SUPABASE_AND_DEPLOYMENT_RUNBOOK.md).
 5. **Do not push/deploy without explicit user approval.**

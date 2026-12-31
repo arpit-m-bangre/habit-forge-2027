@@ -152,7 +152,7 @@ export function TopNav() {
               <Sun className="h-4 w-4 shrink-0 text-[var(--focus-spark)]" aria-hidden="true" />
             )}
             <span className="truncate">
-              {theme === 'dark' ? 'Midnight Forest' : 'Matcha Kyoto Calm'}
+              {theme === 'dark' ? 'Kyoto Night' : 'Matcha Kyoto Calm'}
             </span>
           </button>
         </div>

@@ -138,81 +138,82 @@
 }
 
 [data-theme="dark"] {
-  /* Midnight Forest Plush — Velvet Pine Obsidian + Floating Slate Ceramic */
-  --bg-canvas: #0D1514;
-  --bg-sidebar: #101A19;
-  --bg-surface: #162321;
-  --bg-subtle: #1D2E2B;
-  --bg-hover: #253A37;
-  --buddy-stage-bg: #1B2926;
+  /* Kyoto Night Obsidian — Premium Refined Slate-Pine Contrast (Zero Neon Glare) */
+  --bg-canvas: #111614;
+  --bg-sidebar: #151B18;
+  --bg-surface: #1C2420;
+  --bg-subtle: #242F2A;
+  --bg-hover: #2C3933;
+  --buddy-stage-bg: #F5F1E7;
 
-  --border-subtle: rgba(128, 174, 158, 0.16);
-  --border-strong: rgba(128, 174, 158, 0.32);
+  --border-subtle: rgba(226, 236, 229, 0.09);
+  --border-strong: rgba(226, 236, 229, 0.21);
 
-  --text-primary: #F3F8F5;
-  --text-secondary: #C3D5CD;
-  --text-muted: #93ADA3;
-  --text-on-accent: #071A12;
+  --text-primary: #F3F5F2;
+  --text-secondary: #C6D0CA;
+  --text-muted: #909F97;
+  --text-on-accent: #091B12;
 
-  /* Luminous Seafoam Mint Completion */
-  --accent-primary: #4ADE80;
-  --accent-primary-hover: #6EE7A0;
-  --accent-soft: #133024;
-  --accent-glow: rgba(74, 222, 128, 0.24);
+  /* Refined Kyoto Sage-Jade Completion (WCAG AAA 7.7:1 with #091B12 text) */
+  --accent-primary: #6BB88B;
+  --accent-primary-hover: #81C99E;
+  --accent-soft: rgba(107, 184, 139, 0.16);
+  --accent-glow: rgba(107, 184, 139, 0.24);
 
-  /* Warm Honey Lantern Focus & Streak Crest */
-  --focus-spark: #FFB36B;
-  --focus-spark-soft: #311F12;
-  --focus-glow: rgba(255, 179, 107, 0.24);
+  /* Warm Brushed Copper-Terracotta Focus & Streak */
+  --focus-spark: #E5945C;
+  --focus-spark-soft: rgba(229, 148, 92, 0.16);
+  --focus-glow: rgba(229, 148, 92, 0.24);
 
-  --crest-streak-top: #E99053;
-  --crest-streak-mid: #D3733B;
-  --crest-streak-bot: #AF5524;
-  --crest-streak-rim: #F9B886;
-  --crest-streak-flame-a: #FFF2B8;
-  --crest-streak-flame-b: #FF9D42;
+  --crest-streak-top: #E6935A;
+  --crest-streak-mid: #CF753E;
+  --crest-streak-bot: #AA5727;
+  --crest-streak-rim: #F6BC90;
+  --crest-streak-flame-a: #FFF2C2;
+  --crest-streak-flame-b: #F49D49;
 
-  --shield-primary: #FBBF24;
-  --shield-soft: #2B210B;
-  --crest-shield-top: #F2CB63;
-  --crest-shield-mid: #DFAF3E;
-  --crest-shield-bot: #BC881E;
-  --crest-shield-rim: #FCE69F;
-  --crest-shield-ink: #472D04;
+  /* Brushed Champagne Gold Shield */
+  --shield-primary: #E6BC5B;
+  --shield-soft: rgba(230, 188, 91, 0.16);
+  --crest-shield-top: #EECA6B;
+  --crest-shield-mid: #DBAE45;
+  --crest-shield-bot: #B88723;
+  --crest-shield-rim: #F9E3A1;
+  --crest-shield-ink: #3E2704;
 
-  --clay-wood-light: #C6B194;
-  --clay-wood-dark: #8A7152;
-  --clay-leaf-light: #6EE7A0;
-  --clay-leaf-dark: #2FA86E;
-  --clay-cream: #E6EFEA;
+  --clay-wood-light: #CEBAA0;
+  --clay-wood-dark: #8E7558;
+  --clay-leaf-light: #89CBA1;
+  --clay-leaf-dark: #4E8F69;
+  --clay-cream: #F3F5F2;
 
-  --orb-core: #BBF7D0;
-  --orb-mid: #4ADE80;
-  --orb-edge: #15803D;
-  --orb-glow: rgba(74, 222, 128, 0.36);
+  --orb-core: #C6F3D7;
+  --orb-mid: #6BB88B;
+  --orb-edge: #356D4D;
+  --orb-glow: rgba(107, 184, 139, 0.34);
 
-  --danger-primary: #F87171;
-  --danger-soft: #2F1517;
+  --danger-primary: #F28B82;
+  --danger-soft: rgba(242, 139, 130, 0.16);
 
-  --heat-0: #182624;
-  --heat-1: #164030;
-  --heat-2: #1E6D4E;
-  --heat-3: #2FA877;
-  --heat-4: #4ADE80;
-  --heat-freeze: #FBBF24;
+  --heat-0: #222C27;
+  --heat-1: #234334;
+  --heat-2: #34684E;
+  --heat-3: #4E916D;
+  --heat-4: #6BB88B;
+  --heat-freeze: #E6BC5B;
 
-  --buddy-body: #324A45;
-  --buddy-belly: #D2E2DC;
-  --buddy-beak: #FFB36B;
-  --buddy-glasses: #F3F8F5;
+  --buddy-body: #334A41;
+  --buddy-belly: #DCE6E0;
+  --buddy-beak: #E5945C;
+  --buddy-glasses: #F3F5F2;
   --buddy-eye-bg: #F8FAF9;
-  --buddy-pupil: #0D1514;
-  --buddy-desk: #374F49;
-  --buddy-lamp: #FFB36B;
-  --buddy-screen: #4ADE80;
-  --buddy-halo: #FFB36B;
-  --buddy-leaf: #4ADE80;
-  --buddy-leaf-bright: #86EFAC;
+  --buddy-pupil: #111614;
+  --buddy-desk: #485C53;
+  --buddy-lamp: #E5945C;
+  --buddy-screen: #6BB88B;
+  --buddy-halo: #E5945C;
+  --buddy-leaf: #6BB88B;
+  --buddy-leaf-bright: #98D6B1;
 
   --lid-yuzu: #B79377;
   --lid-mochi: #E8BB83;
@@ -224,20 +225,22 @@
   --lid-line: #4C382A;
   --lid-line-bibo: #F8C97E;
 
-  --hero-ambient: radial-gradient(circle at 86% 18%, rgba(74, 222, 128, 0.14), rgba(255, 179, 107, 0.08) 46%, transparent 72%);
-  --dock-bg: rgba(22, 35, 33, 0.92);
+  --hero-ambient: radial-gradient(circle at 86% 18%, rgba(107, 184, 139, 0.11), rgba(229, 148, 92, 0.06) 46%, transparent 72%);
+  --dock-bg: rgba(25, 33, 29, 0.92);
   --card-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.35),
-    0 14px 30px -12px rgba(0, 0, 0, 0.52);
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 10px rgba(0, 0, 0, 0.28),
+    0 16px 32px -12px rgba(0, 0, 0, 0.46);
   --card-shadow-hover:
-    0 6px 16px rgba(0, 0, 0, 0.42),
-    0 18px 36px -12px rgba(74, 222, 128, 0.16);
-  --pill-shadow: 0 6px 18px -6px rgba(74, 222, 128, 0.36);
-  --crest-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.36),
+    0 20px 38px -12px rgba(107, 184, 139, 0.14);
+  --pill-shadow: 0 6px 18px -6px rgba(107, 184, 139, 0.32);
+  --crest-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
 
-  --focus-ring: #4ADE80;
+  --focus-ring: #6BB88B;
   --radius-sm: 11px;
   --radius-md: 16px;
   --radius-lg: 22px;
-  --shadow-float: 0 24px 50px -12px rgba(0, 0, 0, 0.72);
+  --shadow-float: 0 24px 52px -12px rgba(0, 0, 0, 0.68);
 }

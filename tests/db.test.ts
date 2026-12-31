@@ -288,4 +288,20 @@ describe('db/database', () => {
     expect(energyAfter.dailyPledgeDates).toEqual(['2027-01-01']);
     expect(energyAfter.dailyStates).toEqual({ '2027-01-01': 'steady' });
   });
+
+  it('still purges local 2026 data on mobile boot even if purged_pre_2027_v1 was synced from desktop', async () => {
+    const mobileDb = createTestDb();
+    await ensureSeeded(mobileDb);
+    const habit = (await mobileDb.habits.get('plan6h_1_sql_unix_elt'))!;
+    await upsertDailyLog(habit, '2026-12-30', 1, mobileDb);
+    await mobileDb.settings.put({
+      key: 'purged_pre_2027_v1',
+      value: 'true',
+      updatedAt: '2026-12-31T14:00:00.000Z',
+    });
+
+    await ensureSeeded(mobileDb);
+    const remaining = await mobileDb.dailyLogs.toArray();
+    expect(remaining).toHaveLength(0);
+  });
 });
