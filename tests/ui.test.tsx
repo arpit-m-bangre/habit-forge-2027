@@ -3,10 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App.tsx';
 import { db } from '../src/db/database.ts';
+import { BUDDY_SETTING_KEY } from '../src/domain/buddies.ts';
 
 describe('Habit Forge 2027 UI Integration', () => {
   beforeEach(async () => {
     localStorage.clear();
+    document.documentElement.setAttribute('data-theme', 'light');
     await db.transaction('rw', db.habits, db.dailyLogs, db.freezes, db.settings, async () => {
       await db.habits.clear();
       await db.dailyLogs.clear();
@@ -66,11 +68,14 @@ describe('Habit Forge 2027 UI Integration', () => {
     expect(await screen.findByText('Read System Design')).toBeInTheDocument();
   }, 15000);
 
-  it('navigates between Today, 2027 Ledger, and Vault & Habits views', async () => {
+  it('navigates between Today, 24 hr, 2027 Ledger, and Vault & Habits views', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     expect(await screen.findByText(/Stay focused\. Stay calm\. Be consistent\./i)).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: '24 hr' })[0]!);
+    expect(await screen.findByText('24 hr Routine & Side Work')).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: '2027 Ledger' })[0]!);
     expect(await screen.findByText('Weekday Consistency')).toBeInTheDocument();
@@ -81,20 +86,28 @@ describe('Habit Forge 2027 UI Integration', () => {
     expect(screen.getByRole('button', { name: 'Download JSON Backup' })).toBeInTheDocument();
   });
 
-  it('drives Kavi Buddy states on Focus click, Buddy tap, and past-date DateRibbon paging', async () => {
+  it('drives Buddy states on Focus click, Buddy tap, Buddy switch (9 options), and DateRibbon paging', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(await screen.findByText('Kavi Watching Desk')).toBeInTheDocument();
+    expect(await screen.findByText('Yuzu Watching Desk')).toBeInTheDocument();
+
+    // Switch buddy from Yuzu to Mochi via 3x3 picker modal & verify settings persistence
+    await user.click(screen.getByRole('button', { name: 'Switch study buddy' }));
+    expect(await screen.findByRole('dialog', { name: 'Choose your study buddy' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Mochi/i }));
+    expect(await screen.findByText('Mochi Watching Desk')).toBeInTheDocument();
+    const savedBuddy = await db.settings.get(BUDDY_SETTING_KEY);
+    expect(savedBuddy?.value).toBe('mochi');
 
     // Start Focus timer on Habit 1 -> Buddy switches to FOCUSING
     await user.click(await screen.findByRole('button', { name: 'Focus on 1. SQL + Unix + ELT' }));
     expect(await screen.findByText('Deep Focus Active')).toBeInTheDocument();
 
-    // Pause timer and click Kavi for coaching tip
+    // Pause timer and click Mochi for coaching tip
     await user.click(screen.getByRole('button', { name: 'Pause focus on 1. SQL + Unix + ELT' }));
-    await user.click(screen.getByRole('button', { name: /Kavi study buddy/i }));
-    expect(await screen.findByText('Kavi’s Study Note')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Mochi study buddy/i }));
+    expect(await screen.findByText('Mochi’s Study Note')).toBeInTheDocument();
 
     // Navigate 16 days into the past -> selected date stays visible on the 14-day ribbon
     const prevBtn = screen.getByRole('button', { name: 'Previous day' });
@@ -108,16 +121,16 @@ describe('Habit Forge 2027 UI Integration', () => {
     expect(pressedDays).toHaveLength(1);
   }, 15000);
 
-  it('toggles light/dark theme and closes New Habit dialog on Escape', async () => {
+  it('toggles Matcha Kyoto light / Midnight Forest dark theme and closes New Habit dialog on Escape', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
 
-    const toLightBtn = screen.getByRole('button', { name: 'Switch to light theme' });
-    await user.click(toLightBtn);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    expect(screen.getByRole('button', { name: 'Switch to dark theme' })).toBeInTheDocument();
+    const toDarkBtn = screen.getByRole('button', { name: 'Switch to dark theme' });
+    await user.click(toDarkBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'New Habit' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -127,18 +140,24 @@ describe('Habit Forge 2027 UI Integration', () => {
     });
   });
 
-  it('renders separate 24 hr AM/PM routine and 2.5 hr Fiverr Work sections without polluting Study hours', async () => {
+  it('keeps 24 hr routine and 2.5 hr Fiverr Work out of Today and inside the dedicated 24 hr tab', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(await screen.findByText('24 hr')).toBeInTheDocument();
-    expect(screen.getByText('0/15 done')).toBeInTheDocument();
+    expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
+    expect(screen.getByText('0.0 / 6.0 hrs')).toBeInTheDocument();
+
+    // Verify Today is pure 6h study (zero 24 hr or Fiverr clutter)
+    expect(screen.queryByText('0/15 done')).not.toBeInTheDocument();
+    expect(screen.queryByText('2.5 hr Fiverr Work')).not.toBeInTheDocument();
+
+    // Switch to dedicated 24 hr tab
+    await user.click(screen.getAllByRole('button', { name: '24 hr' })[0]!);
+    expect(await screen.findByText('0/15 done')).toBeInTheDocument();
     expect(screen.getByText('7:00 AM – 7:15 AM')).toBeInTheDocument();
     expect(screen.getByText('11:30 PM – 7:00 AM')).toBeInTheDocument();
-
     expect(screen.getByText('2.5 hr Fiverr Work')).toBeInTheDocument();
     expect(screen.getByText('0.0 / 2.5 hrs')).toBeInTheDocument();
-    expect(screen.getByText('0.0 / 6.0 hrs')).toBeInTheDocument();
 
     // Check off first 24 hr routine item
     await user.click(screen.getByText('Fresh up'));
@@ -146,22 +165,28 @@ describe('Habit Forge 2027 UI Integration', () => {
       expect(screen.getByText('1/15 done')).toBeInTheDocument();
     });
 
-    // Increment Fiverr client work by 0.5 hr -> Study hours stays 0.0 / 6.0 hrs
+    // Increment Fiverr client work by 0.5 hr
     await user.click(
       screen.getByRole('button', { name: /Increase 1\. Fiverr Client \/ Gig Work/i }),
     );
     await waitFor(() => {
       expect(screen.getByText('0.5 / 2.5 hrs')).toBeInTheDocument();
     });
-    expect(screen.getByText('0.0 / 6.0 hrs')).toBeInTheDocument();
+
+    // Switch back to Today -> Study hours stays 0.0 / 6.0 hrs
+    await user.click(screen.getAllByRole('button', { name: 'Today' })[0]!);
+    expect(await screen.findByText('0.0 / 6.0 hrs')).toBeInTheDocument();
   });
 
-  it('opens discreet Energy tab, records pledge/urge/reset, and locks with 4-digit PIN', async () => {
+  it('opens discreet Energy tab from side Energy card, records pledge/urge/reset, and locks with 4-digit PIN', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     expect(await screen.findByText('1. SQL + Unix + ELT')).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Energy' })[0]!);
+    expect(screen.getByText('Ready to start')).toBeInTheDocument();
+
+    // Jump straight from Today side Energy card into full Energy view
+    await user.click(screen.getByRole('button', { name: 'Open full Energy view' }));
     expect(await screen.findByText('Energy & Discipline')).toBeInTheDocument();
 
     // Daily pledge
@@ -178,30 +203,36 @@ describe('Habit Forge 2027 UI Integration', () => {
     await user.click(screen.getByRole('button', { name: 'Save & Restart Clock' }));
     expect(await screen.findByText('Activity History (2)')).toBeInTheDocument();
 
-    // New visual trackers & daily state check
+    // Visual trackers & daily state check
     expect(screen.getByText('30-Day Consistency Map')).toBeInTheDocument();
     expect(screen.getByText('24-Hour Risk Radar (AM/PM)')).toBeInTheDocument();
     expect(screen.getByText('14-Day Trend')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Calm' }));
-    expect(screen.getByRole('button', { name: 'Calm' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Calm' })).toHaveAttribute('aria-pressed', 'true');
+    });
 
     // History filter pills
     await user.click(screen.getByRole('button', { name: 'Resets' }));
     expect(screen.getByRole('button', { name: 'Resets' })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: 'All' }));
 
-    // Setup PIN and lock
+    // Setup PIN and verify side Energy card hides data discreetly
     await user.click(screen.getByRole('button', { name: 'Set PIN' }));
     await user.type(screen.getByLabelText('New 4-digit PIN'), '2580');
     await user.type(screen.getByLabelText('Confirm 4-digit PIN'), '2580');
     await user.click(screen.getByRole('button', { name: 'Save PIN' }));
+    expect(await screen.findByRole('button', { name: 'Lock Energy view' })).toBeInTheDocument();
 
-    await user.click(await screen.findByRole('button', { name: 'Lock Energy view' }));
+    // Verify Today's side Energy card stays discreet when PIN is enabled
+    await user.click(screen.getAllByRole('button', { name: 'Today' })[0]!);
+    expect(await screen.findByText('Protected view')).toBeInTheDocument();
+
+    // Returning to Energy view starts locked -> unlock with PIN
+    await user.click(screen.getByRole('button', { name: 'Open full Energy view' }));
     expect(await screen.findByText(/Protected view/i)).toBeInTheDocument();
-
-    // Unlock with PIN
     await user.type(screen.getByLabelText('4-digit privacy PIN'), '2580');
     await user.click(screen.getByRole('button', { name: 'Unlock' }));
     expect(await screen.findByText('Energy & Discipline')).toBeInTheDocument();
-  });
+  }, 15000);
 });

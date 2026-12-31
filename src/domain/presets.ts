@@ -10,7 +10,7 @@ export const PRESET_META: PresetMeta[] = [
   {
     key: 'daily_6h',
     label: 'Daily 6-Hour Study Plan',
-    subtitle: '6.0 hrs daily · 30d → 15d → 7d mastery loop',
+    subtitle: '6.0 hrs daily · 25d → 15d → 7d mastery loop',
   },
 ];
 
@@ -21,7 +21,7 @@ export const SEED_HABITS: Habit[] = [
   {
     id: 'plan6h_1_sql_unix_elt',
     title: '1. SQL + Unix + ELT',
-    subtitle: '1 Hour · 30-day → 15-day → 7-day study plan',
+    subtitle: '1 Hour · 25-day → 15-day → 7-day study plan',
     category: 'code',
     kind: 'numeric',
     target: 1.0,
@@ -34,7 +34,7 @@ export const SEED_HABITS: Habit[] = [
   {
     id: 'plan6h_2_python_pandas',
     title: '2. Python + Pandas',
-    subtitle: '1 Hour · 30-day → 15-day → 7-day study plan',
+    subtitle: '1 Hour · 25-day → 15-day → 7-day study plan',
     category: 'code',
     kind: 'numeric',
     target: 1.0,

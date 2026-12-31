@@ -1,4 +1,4 @@
-/* Habit Forge 2027 v3 — Obsidian Calm & Ember Glow Tokens (AMOLED-First) */
+/* Habit Forge 2027 v5 — Matcha Kyoto Calm (Light Default) & Midnight Forest (Dark) */
 
 @font-face {
   font-family: "Outfit Fallback";
@@ -33,94 +33,100 @@
   --font-sans: "DM Sans", "DM Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  /* Warm Alabaster Botanical Light (Ref 2 inspired) */
-  --bg-canvas: #F6F4EF;
+  /* Matcha Kyoto Calm (Warm Rice-Paper Cream + Ceramic White + Sage Matcha) */
+  --bg-canvas: #F7F5EE;
+  --bg-sidebar: #F2EFE6;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #ECE9E0;
-  --bg-hover: #E2DED3;
+  --bg-subtle: #EDE9DE;
+  --bg-hover: #E4DFD1;
+  --buddy-stage-bg: #F7F5EE;
 
-  --border-subtle: #DDD8CB;
-  --border-strong: #B8B09E;
+  --border-subtle: #E4DFD2;
+  --border-strong: #C9C0AD;
 
-  --text-primary: #141B19;
-  --text-secondary: #384641;
-  --text-muted: #52615B;
+  --text-primary: #1B241E;
+  --text-secondary: #435248;
+  --text-muted: #5A6B60;
   --text-on-accent: #FFFFFF;
 
-  /* Emerald-Sage Completion (Refs 2 & 3) */
-  --accent-primary: #0F7657;
-  --accent-primary-hover: #0B5E45;
-  --accent-soft: #E2F4EC;
-  --accent-glow: rgba(15, 118, 87, 0.14);
+  /* Sage Matcha Completion (WCAG AA 5.06:1 with white text) */
+  --accent-primary: #487958;
+  --accent-primary-hover: #3B6549;
+  --accent-soft: #E5F0E8;
+  --accent-glow: rgba(72, 121, 88, 0.18);
 
-  /* Ember-Coral Focus & Streaks (Ref 1) */
-  --focus-spark: #C2410C;
-  --focus-spark-soft: #FFEDE4;
-  --focus-glow: rgba(194, 65, 12, 0.15);
+  /* Warm Terracotta Focus & Streaks (WCAG AA 4.55:1 with white text) */
+  --focus-spark: #C26530;
+  --focus-spark-soft: #FCEEE5;
+  --focus-glow: rgba(194, 101, 48, 0.18);
 
-  /* Warm Shield Amber */
-  --shield-primary: #9A550C;
-  --shield-soft: #FEF3E2;
+  /* Warm Kyoto Gold Shield */
+  --shield-primary: #9E6614;
+  --shield-soft: #FBF3DE;
 
   --danger-primary: #B42318;
   --danger-soft: #FEECEB;
 
-  --heat-0: #EAE6DC;
-  --heat-1: #BBE7D4;
-  --heat-2: #6ED0A9;
-  --heat-3: #28A377;
-  --heat-4: #0F7657;
-  --heat-freeze: #D97706;
+  --heat-0: #EAE6DA;
+  --heat-1: #C5DFCC;
+  --heat-2: #8CC09B;
+  --heat-3: #5D9870;
+  --heat-4: #487958;
+  --heat-freeze: #D98A2B;
 
-  /* Study Buddy "Kavi" SVG tokens */
-  --buddy-body: #1E2E29;
-  --buddy-belly: #DCE7E2;
-  --buddy-beak: #EA580C;
-  --buddy-glasses: #141B19;
+  /* Study Buddy SVG tokens (Classic Owl + Sprout Spirit) */
+  --buddy-body: #334A3C;
+  --buddy-belly: #E4EFE7;
+  --buddy-beak: #D97A3E;
+  --buddy-glasses: #1B241E;
   --buddy-eye-bg: #FFFFFF;
-  --buddy-pupil: #141B19;
-  --buddy-desk: #ABA28E;
-  --buddy-lamp: #C2410C;
-  --buddy-screen: #0F7657;
-  --buddy-halo: #FDBA74;
+  --buddy-pupil: #1B241E;
+  --buddy-desk: #C4A47C;
+  --buddy-lamp: #C26530;
+  --buddy-screen: #487958;
+  --buddy-halo: #F2B872;
+  --buddy-leaf: #5C8D6B;
+  --buddy-leaf-bright: #7BB18C;
 
-  --hero-ambient: radial-gradient(circle at 85% 20%, rgba(15, 118, 87, 0.12), rgba(249, 115, 22, 0.06) 45%, transparent 72%);
-  --dock-bg: rgba(255, 255, 255, 0.88);
-  --card-shadow: 0 1px 2px rgba(20, 27, 25, 0.04), 0 8px 24px -16px rgba(20, 27, 25, 0.12);
-  --card-shadow-hover: 0 10px 30px -12px rgba(15, 118, 87, 0.18);
+  --hero-ambient: radial-gradient(circle at 86% 18%, rgba(92, 141, 107, 0.12), rgba(217, 130, 75, 0.08) 46%, transparent 74%);
+  --dock-bg: rgba(255, 255, 255, 0.9);
+  --card-shadow: 0 2px 6px rgba(34, 42, 36, 0.04), 0 12px 28px -18px rgba(34, 42, 36, 0.14);
+  --card-shadow-hover: 0 12px 30px -14px rgba(72, 121, 88, 0.2);
 
-  --focus-ring: #0F7657;
+  --focus-ring: #487958;
   --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-float: 0 20px 44px -12px rgba(20, 27, 25, 0.18);
+  --radius-md: 15px;
+  --radius-lg: 22px;
+  --shadow-float: 0 20px 44px -12px rgba(27, 36, 30, 0.16);
 }
 
 [data-theme="dark"] {
-  /* AMOLED Deep Teal-Obsidian (Xiaomi 11 Lite NE 5G + Refs 3 & 4) */
-  --bg-canvas: #080E0D;
-  --bg-surface: #111918;
-  --bg-subtle: #182322;
-  --bg-hover: #202E2C;
+  /* Midnight Forest Plush (Velvet Pine Obsidian + Seafoam Mint + Honey Lantern) */
+  --bg-canvas: #0D1514;
+  --bg-sidebar: #101A19;
+  --bg-surface: #152220;
+  --bg-subtle: #1C2D2A;
+  --bg-hover: #243835;
+  --buddy-stage-bg: #1A2825;
 
-  --border-subtle: #1F2E2C;
-  --border-strong: #324A46;
+  --border-subtle: #233633;
+  --border-strong: #37534E;
 
-  --text-primary: #F2F7F5;
-  --text-secondary: #BDD0CA;
-  --text-muted: #8FA8A0;
-  --text-on-accent: #051610;
+  --text-primary: #F2F7F4;
+  --text-secondary: #C2D4CC;
+  --text-muted: #93ADA3;
+  --text-on-accent: #071A12;
 
-  /* Crisp Emerald-Mint Completion */
-  --accent-primary: #34D399;
-  --accent-primary-hover: #5EEAD4;
-  --accent-soft: #102B22;
-  --accent-glow: rgba(52, 211, 153, 0.18);
+  /* Luminous Seafoam Mint Completion */
+  --accent-primary: #4ADE80;
+  --accent-primary-hover: #6EE7A0;
+  --accent-soft: #133024;
+  --accent-glow: rgba(74, 222, 128, 0.2);
 
-  /* Luminous Ember-Amber Focus & Streaks */
-  --focus-spark: #FF8A4C;
-  --focus-spark-soft: #2E1A10;
-  --focus-glow: rgba(255, 138, 76, 0.22);
+  /* Warm Honey Lantern Focus & Streaks */
+  --focus-spark: #FFB36B;
+  --focus-spark-soft: #311F12;
+  --focus-glow: rgba(255, 179, 107, 0.22);
 
   /* Soft Gold Shield */
   --shield-primary: #FBBF24;
@@ -129,30 +135,35 @@
   --danger-primary: #F87171;
   --danger-soft: #2F1517;
 
-  --heat-0: #162220;
-  --heat-1: #12382B;
-  --heat-2: #176148;
-  --heat-3: #22986F;
-  --heat-4: #34D399;
+  --heat-0: #182624;
+  --heat-1: #164030;
+  --heat-2: #1E6D4E;
+  --heat-3: #2FA877;
+  --heat-4: #4ADE80;
   --heat-freeze: #FBBF24;
 
-  /* Study Buddy "Kavi" SVG tokens */
-  --buddy-body: #2E423E;
-  --buddy-belly: #CBDAD5;
-  --buddy-beak: #FF8A4C;
-  --buddy-glasses: #F2F7F5;
+  /* Study Buddy SVG tokens */
+  --buddy-body: #324A45;
+  --buddy-belly: #D2E2DC;
+  --buddy-beak: #FFB36B;
+  --buddy-glasses: #F2F7F4;
   --buddy-eye-bg: #F8FAF9;
-  --buddy-pupil: #080E0D;
-  --buddy-desk: #2D423E;
-  --buddy-lamp: #FF8A4C;
-  --buddy-screen: #34D399;
-  --buddy-halo: #FF8A4C;
+  --buddy-pupil: #0D1514;
+  --buddy-desk: #374F49;
+  --buddy-lamp: #FFB36B;
+  --buddy-screen: #4ADE80;
+  --buddy-halo: #FFB36B;
+  --buddy-leaf: #4ADE80;
+  --buddy-leaf-bright: #86EFAC;
 
-  --hero-ambient: radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.16), rgba(255, 138, 76, 0.08) 46%, transparent 72%);
-  --dock-bg: rgba(17, 25, 24, 0.88);
-  --card-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.55);
-  --card-shadow-hover: 0 12px 32px -10px rgba(52, 211, 153, 0.18);
+  --hero-ambient: radial-gradient(circle at 86% 18%, rgba(74, 222, 128, 0.14), rgba(255, 179, 107, 0.09) 46%, transparent 72%);
+  --dock-bg: rgba(21, 34, 32, 0.9);
+  --card-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.52);
+  --card-shadow-hover: 0 12px 32px -10px rgba(74, 222, 128, 0.18);
 
-  --focus-ring: #34D399;
+  --focus-ring: #4ADE80;
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 22px;
   --shadow-float: 0 24px 50px -12px rgba(0, 0, 0, 0.72);
 }

@@ -185,6 +185,23 @@
   }
 }
 
+@keyframes buddy-breathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.012);
+  }
+}
+
+.buddy-breathe {
+  animation: buddy-breathe 4.4s ease-in-out infinite;
+}
+
+.buddy-focus-ring {
+  box-shadow: 0 0 0 2px var(--focus-spark), 0 12px 28px -10px var(--focus-glow);
+}
+
 .kavi-float {
   animation: kavi-float 3.8s ease-in-out infinite;
 }
@@ -203,6 +220,7 @@
     transition: none;
   }
   .habit-card-done,
+  .buddy-breathe,
   .kavi-float,
   .kavi-blink {
     animation: none;

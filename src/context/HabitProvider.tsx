@@ -21,6 +21,11 @@ import {
   upsertDailyLog,
 } from '../db/database.ts';
 import type { DailyLog, Habit, PresetKey } from '../db/schema.ts';
+import {
+  BUDDY_SETTING_KEY,
+  parseBuddyId,
+  type BuddyId,
+} from '../domain/buddies.ts';
 import { toLocalDateKey } from '../domain/date.ts';
 import { stepDecimal } from '../domain/decimal.ts';
 import {
@@ -40,7 +45,7 @@ import {
 } from '../domain/timer.ts';
 import { useSync } from './SyncProvider.tsx';
 
-export type AppView = 'today' | 'analytics' | 'energy' | 'vault';
+export type AppView = 'today' | 'routine' | 'analytics' | 'energy' | 'vault';
 export type ThemeMode = 'dark' | 'light';
 
 export interface ToastNotice {
@@ -77,6 +82,7 @@ interface HabitContextValue {
   timer: FocusTimerState;
   elapsedSec: number;
   energyState: EnergyTrackerState;
+  buddyId: BuddyId;
   recentCheerMessage: string | null;
   gazeTarget: { x: number; y: number } | null;
   setGazeTarget: (pt: { x: number; y: number } | null) => void;
@@ -98,6 +104,7 @@ interface HabitContextValue {
     resetFocusTimer: () => void;
     commitFocusTimerToHabit: () => Promise<void>;
     saveEnergyState: (next: EnergyTrackerState) => Promise<void>;
+    setBuddyId: (next: BuddyId) => Promise<void>;
   };
 }
 
@@ -107,7 +114,9 @@ function readInitialView(): AppView {
   try {
     const params = new URLSearchParams(window.location.search);
     const v = params.get('view');
-    if (v === 'today' || v === 'analytics' || v === 'energy' || v === 'vault') return v;
+    if (v === 'today' || v === 'routine' || v === 'analytics' || v === 'energy' || v === 'vault') {
+      return v;
+    }
   } catch {
     // ignore URL errors in non-browser tests
   }
@@ -132,7 +141,7 @@ function readInitialTheme(): ThemeMode {
   } catch {
     // ignore
   }
-  return 'dark';
+  return 'light';
 }
 
 function readStoredTimer(): FocusTimerState {
@@ -283,10 +292,16 @@ export function HabitProvider({ children }: { children: ReactNode }) {
   const freezes = useLiveQuery(() => db.freezes.toArray(), [], []) ?? [];
   const presetSetting = useLiveQuery(() => db.settings.get('active_preset'), [], undefined);
   const energySetting = useLiveQuery(() => db.settings.get(ENERGY_SETTING_KEY), [], undefined);
+  const buddySetting = useLiveQuery(() => db.settings.get(BUDDY_SETTING_KEY), [], undefined);
 
   const energyState = useMemo(
     () => parseEnergyState(energySetting?.value),
     [energySetting?.value],
+  );
+
+  const buddyId = useMemo(
+    () => parseBuddyId(buddySetting?.value),
+    [buddySetting?.value],
   );
 
   const activePreset = (presetSetting?.value as PresetKey | undefined) ?? 'daily_6h';
@@ -436,6 +451,19 @@ export function HabitProvider({ children }: { children: ReactNode }) {
     [scheduleSync],
   );
 
+  const setBuddyId = useCallback(
+    async (next: BuddyId) => {
+      const nowIso = new Date().toISOString();
+      await db.settings.put({
+        key: BUDDY_SETTING_KEY,
+        value: next,
+        updatedAt: nowIso,
+      });
+      scheduleSync();
+    },
+    [scheduleSync],
+  );
+
   const commitFocusTimerToHabit = useCallback(async () => {
     if (!timer.habitId) return;
     const habit = activeHabits.find((h) => h.id === timer.habitId);
@@ -494,6 +522,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       timer,
       elapsedSec,
       energyState,
+      buddyId,
       recentCheerMessage,
       gazeTarget,
       setGazeTarget,
@@ -513,6 +542,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
         resetFocusTimer,
         commitFocusTimerToHabit,
         saveEnergyState,
+        setBuddyId,
       },
     }),
     [
@@ -537,6 +567,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       timer,
       elapsedSec,
       energyState,
+      buddyId,
       recentCheerMessage,
       gazeTarget,
       logHabitValue,
@@ -554,6 +585,7 @@ export function HabitProvider({ children }: { children: ReactNode }) {
       resetFocusTimer,
       commitFocusTimerToHabit,
       saveEnergyState,
+      setBuddyId,
     ],
   );
 
